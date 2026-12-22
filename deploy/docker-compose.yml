@@ -5,7 +5,7 @@ name: vaultspec-mail
 networks:
   mail:
     ipam:
-      config: [{ subnet: 172.30.0.0/24 }]    # Haraka lets this network relay (the Mail API's outgoing mail)
+      config: [{ subnet: 172.30.0.0/24, gateway: 172.30.0.1 }]
 
 volumes: { postgres: {}, rspamd: {}, caddy-data: {}, caddy-config: {}, haraka-queue: {} }
 
@@ -46,7 +46,10 @@ services:
       OUTBOUND_SMTP_PORT: "587"
       SENDS_PER_DAY: "100"          # low while the IP warms up
       PORT: "8097"
-    networks: [mail]
+    networks:
+      # Fixed address: the only one Haraka lets relay (never the network's gateway, which is how published ports
+      # can appear from the host)
+      mail: { ipv4_address: 172.30.0.10 }
     depends_on: { postgres: { condition: service_healthy } }
     healthcheck: { test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8097/health"], interval: 5s, retries: 30 }
 
