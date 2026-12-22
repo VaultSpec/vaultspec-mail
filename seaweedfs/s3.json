@@ -1,0 +1,9 @@
+{
+  "identities": [
+    {
+      "name": "mail-api",
+      "credentials": [{ "accessKey": "mail", "secretKey": "mail-local-s3" }],
+      "actions": ["Read", "Write", "List", "Tagging", "Admin"]
+    }
+  ]
+}

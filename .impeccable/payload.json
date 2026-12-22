@@ -1,0 +1,22 @@
+{
+  "title": "Pick a layout for the VaultSpec Mail inbox",
+  "question": "All three use the VaultSpec app look (the same as Pass) and sort your mail into sections on your device. They differ in how the inbox is laid out.",
+  "options": [
+    {"id":"bundles","kind":"assigned","kicker":"THE ROLL","label":"Sorted bundles",
+     "thesis":"One inbox grouped into section bundles; Primary opens on top, the rest fold into one line each.",
+     "palette":["#0b0b0c","#1b1b1e","#d83a16","#4f7bff","#8a6bff","#ff3d86"],"materials":["section colour dots","folded bundles"],
+     "viewport":"Rail on the left, bundled list in the middle, the open message on the right.","risk":"Long bundles push lower sections out of view.",
+     "html":".impeccable/mocks/decision/bundles.html","comp":".impeccable/mocks/decision/bundles.png"},
+    {"id":"split","kind":"dealt","label":"Split inbox, keyboard first",
+     "thesis":"Sections as a row of counted tabs above one fast list; the keyboard moves everything.",
+     "palette":["#0b0b0c","#1b1b1e","#d83a16","#4f7bff","#ff6a45"],"materials":["counted section tabs","command bar"],
+     "viewport":"No sidebar: section tabs and a command bar on top, one wide list below.","risk":"Folders and labels are one step further away.",
+     "html":".impeccable/mocks/decision/split.html","comp":".impeccable/mocks/decision/split.png"},
+    {"id":"panes","kind":"dealt","label":"Sections in the sidebar",
+     "thesis":"Each section is a place in the sidebar with its own count, beside the list and the reading pane.",
+     "palette":["#0b0b0c","#1b1b1e","#d83a16","#8a6bff","#34d399"],"materials":["sidebar sections","reading pane"],
+     "viewport":"Three panes: sidebar with sections and folders, message list, reading pane.","risk":"The most familiar, so the least distinctive.",
+     "html":".impeccable/mocks/decision/panes.html","comp":".impeccable/mocks/decision/panes.png"}
+  ],
+  "reroll": true, "steer": true, "buildPath": {"value":"code","toggle":true}
+}
