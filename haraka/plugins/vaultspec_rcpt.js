@@ -6,6 +6,8 @@
 const addr = (a) => String(typeof a.address === 'function' ? a.address() : a.address).toLowerCase()
 
 exports.hook_rcpt = function (next, connection, params) {
+  // Outgoing mail from the Mail API (allowed to relay by IP): any recipient, delivered by Haraka's outbound queue
+  if (connection.relaying) return next()
   const address = addr(params[0])
   const url = `${process.env.MAIL_API_URL}/internal/recipient?address=${encodeURIComponent(address)}`
   fetch(url, { headers: { authorization: `Bearer ${process.env.INTERNAL_TOKEN}` } })

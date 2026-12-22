@@ -6,7 +6,8 @@ export interface CloudAccount { id: string; version: number; username: string | 
 
 /** Whose token is this? Cloud decides; Mail never sees passwords. */
 export interface CloudAccounts {
-  account(token: string): Promise<CloudAccount>
+  /** clientIp: the user's address, passed on so Cloud rate-limits each user rather than this server */
+  account(token: string, clientIp?: string): Promise<CloudAccount>
 }
 
 /** Restricted sessions (Authenticator) carry a scope claim; full sessions don't. Read after Cloud accepted the token. */
@@ -23,7 +24,7 @@ export class HttpCloud implements CloudAccounts {
   private cache = new Map<string, { at: number; account: CloudAccount }>()
   constructor(private baseUrl: string, private ttlMs = 30_000) {}
 
-  async account(token: string): Promise<CloudAccount> {
+  async account(token: string, clientIp?: string): Promise<CloudAccount> {
     const key = createHash('sha256').update(token).digest('hex')
     const hit = this.cache.get(key)
     if (hit && Date.now() - hit.at < this.ttlMs) return hit.account
@@ -31,7 +32,7 @@ export class HttpCloud implements CloudAccounts {
     let r: Response
     try {
       r = await fetch(`${this.baseUrl.replace(/\/$/, '')}/v2/account`, {
-        headers: { authorization: `Bearer ${token}` },
+        headers: { authorization: `Bearer ${token}`, ...(clientIp ? { 'x-forwarded-for': clientIp } : {}) },
         signal: AbortSignal.timeout(5000),
       })
     } catch {

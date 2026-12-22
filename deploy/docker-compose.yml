@@ -1,0 +1,81 @@
+# VaultSpec Mail on one server (EC2, ap-south-1). Secrets come from /opt/vaultspec-mail/.env, written at boot from
+# SSM Parameter Store by deploy/bootstrap.sh. Message bodies and database backups go to S3 through the instance role.
+name: vaultspec-mail
+
+networks:
+  mail:
+    ipam:
+      config: [{ subnet: 172.30.0.0/24 }]    # Haraka lets this network relay (the Mail API's outgoing mail)
+
+volumes: { postgres: {}, rspamd: {}, caddy-data: {}, caddy-config: {}, haraka-queue: {} }
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment: { POSTGRES_USER: mail, POSTGRES_DB: mail, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?}" }
+    volumes: [postgres:/var/lib/postgresql/data]
+    networks: [mail]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U mail"], interval: 5s, retries: 30 }
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    networks: [mail]
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 5s, retries: 30 }
+
+  rspamd:
+    image: rspamd/rspamd:latest
+    restart: unless-stopped
+    volumes: [./rspamd/local.d:/etc/rspamd/local.d:ro, rspamd:/var/lib/rspamd]
+    networks: [mail]
+    depends_on: { redis: { condition: service_healthy } }
+
+  api:
+    build: ../server
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: "postgres://mail:${POSTGRES_PASSWORD}@postgres:5432/mail"
+      S3_REGION: ap-south-1
+      S3_BUCKET: "${S3_BUCKET:?}"
+      CLOUD_API_URL: https://api.vaultspec.in
+      INTERNAL_TOKEN: "${INTERNAL_TOKEN:?}"
+      DKIM_PRIVATE_KEY: "${DKIM_PRIVATE_KEY:?}"
+      DKIM_SELECTOR: vs1
+      OUTBOUND_SMTP_HOST: haraka
+      OUTBOUND_SMTP_PORT: "587"
+      SENDS_PER_DAY: "100"          # low while the IP warms up
+      PORT: "8097"
+    networks: [mail]
+    depends_on: { postgres: { condition: service_healthy } }
+    healthcheck: { test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8097/health"], interval: 5s, retries: 30 }
+
+  haraka:
+    build: ../haraka
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "/deploy/start.sh"]
+    environment: { MAIL_API_URL: "http://api:8097", INTERNAL_TOKEN: "${INTERNAL_TOKEN:?}" }
+    ports: ["25:25"]                  # 587 stays on the private network: only the Mail API relays
+    volumes:
+      - ./haraka:/deploy:ro
+      - caddy-data:/certs:ro          # Caddy's Let's Encrypt certificate for mx1.vaultspecmail.com
+      - haraka-queue:/haraka/queue
+    networks: [mail]
+    depends_on: { api: { condition: service_healthy }, rspamd: { condition: service_started } }
+
+  web:
+    build: { context: .., dockerfile: deploy/web.Dockerfile }
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    volumes: [caddy-data:/data, caddy-config:/config]
+    networks: [mail]
+    depends_on: { api: { condition: service_healthy } }
+
+  backup:
+    image: alpine:3.22
+    restart: unless-stopped
+    environment: { PGPASSWORD: "${POSTGRES_PASSWORD}", S3_BUCKET: "${S3_BUCKET}" }
+    volumes: [./backup.sh:/backup.sh:ro]
+    entrypoint: ["/bin/sh", "/backup.sh"]
+    networks: [mail]
+    depends_on: { postgres: { condition: service_healthy } }

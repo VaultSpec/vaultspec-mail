@@ -1,0 +1,45 @@
+{
+	admin off
+	email postmaster@vaultspec.me
+}
+
+# The web app, with the Mail API and VaultSpec Cloud behind it (Cloud has no CORS, as for Pass)
+mail.vaultspec.me {
+	encode zstd gzip
+	root * /srv
+
+	header {
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+		Strict-Transport-Security "max-age=63072000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
+		Cross-Origin-Opener-Policy "same-origin"
+		-Server
+	}
+
+	handle_path /mail-api/* {
+		reverse_proxy api:8097
+	}
+
+	# The visitor's address goes on in X-Forwarded-For, so Cloud rate-limits each person, not this server
+	handle_path /cloud/* {
+		reverse_proxy https://api.vaultspec.in {
+			header_up Host api.vaultspec.in
+			header_down -Server
+		}
+	}
+
+	@hashed path /assets/*
+	header @hashed Cache-Control "public, max-age=31536000, immutable"
+
+	handle {
+		try_files {path} /index.html
+		file_server
+	}
+}
+
+# Only here so Caddy keeps a certificate for the mail server's STARTTLS (Haraka reads it)
+mx1.vaultspecmail.com {
+	respond "VaultSpec Mail" 200
+}

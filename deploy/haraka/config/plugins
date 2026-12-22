@@ -1,0 +1,5 @@
+# relay first: the Mail API's network may send out; everyone else only delivers to our mailboxes
+relay
+rspamd
+vaultspec_rcpt
+vaultspec_queue
