@@ -17,7 +17,7 @@ export function signedIn(cloud: CloudAccounts) {
   return async (request: FastifyRequest) => {
     const token = bearer(request)
     if (!token) throw new HttpError(401, 'unauthorized', 'Sign in again.')
-    const account = await cloud.account(token)
+    const account = await cloud.account(token, request.ip)
     if (account.version < 2) throw new HttpError(403, 'mail_needs_v2', 'VaultSpec Mail needs a VaultSpec account with an address.')
     request.account = account
   }

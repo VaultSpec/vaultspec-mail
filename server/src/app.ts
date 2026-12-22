@@ -15,7 +15,8 @@ export interface Deps { config: Config; db: Db; storage: Storage; cloud: CloudAc
   outbound: Outbound }
 
 export function buildApp(deps: Deps) {
-  const app = Fastify({ logger: { level: deps.config.LOG_LEVEL }, bodyLimit: Math.ceil(deps.config.MAX_MESSAGE_BYTES * 1.4) + 65536 })
+  // trustProxy: only Caddy on the same host reaches the API, and it sets X-Forwarded-For
+  const app = Fastify({ logger: { level: deps.config.LOG_LEVEL }, trustProxy: true, bodyLimit: Math.ceil(deps.config.MAX_MESSAGE_BYTES * 1.4) + 65536 })
 
   app.setErrorHandler((error, request, reply) => {
     if (error instanceof HttpError) return reply.code(error.status).send({ error: error.code, message: error.message })

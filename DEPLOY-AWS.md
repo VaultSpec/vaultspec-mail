@@ -4,6 +4,21 @@ Not deployed yet. This is the plan for when the local stack (`make check`) is co
 own servers in the VaultSpec AWS account (AWS CLI profile `vaultspec`, region ap-south-1, Mumbai). No SES: we
 receive and send mail ourselves. Check the account before every command: `AWS_PROFILE=vaultspec aws sts get-caller-identity`.
 
+## Live setup: one server (started December 2026)
+
+Everything runs on one EC2 server, `vaultspec-mail` (t4g.small, Amazon Linux 2023), from `deploy/`:
+- Elastic IP 15.252.57.108 = `mx1.vaultspecmail.com` (MX) and `mail.vaultspec.me` (web app, Caddy with Let's Encrypt).
+- Containers: Haraka (25 public; 587 relay for the API, private), rspamd + Redis, Mail API, Postgres (EBS volume),
+  Caddy with the web app, nightly `pg_dump` to S3.
+- S3 bucket `vaultspec-mail-bodies-aps1` (private, encrypted; `backups/` kept 30 days).
+- Secrets in SSM Parameter Store under `/vaultspec-mail/` (Postgres password, internal token, DKIM private key);
+  the DKIM public key is `deploy/dkim-vs1.pub`.
+- Role `vaultspec-mail-server`: that bucket, those parameters, and Session Manager. Security group `vaultspec-mail-mx`:
+  25, 80 and 443 only; no SSH. Shell access: `aws ssm start-session --target <instance-id>`.
+- Update: on the server, `sudo /opt/vaultspec-mail/deploy/bootstrap.sh` (pulls main, rebuilds, restarts).
+
+The table below is the larger setup to move to when traffic needs it.
+
 ## What runs where
 
 | Piece | Local | AWS |
