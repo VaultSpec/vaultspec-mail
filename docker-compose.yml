@@ -1,0 +1,80 @@
+# VaultSpec Mail, local stack (LOCAL-PLAN.md). Nothing here is for production: passwords are fixed local values.
+#   make up      start everything        make test   API tests against the stack
+#   make smoke   SMTP and API answer     make down   stop (data kept)    make reset   stop and wipe data
+#
+# Ports on this Mac: SMTP 2525, Mail API 8097, Mailpit 8025, S3 8333, rspamd 11334, Postgres 5434
+
+name: vaultspec-mail
+
+volumes:
+  postgres: {}
+  s3: {}
+  rspamd: {}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment: { POSTGRES_USER: mail, POSTGRES_PASSWORD: mail-local, POSTGRES_DB: mail }
+    volumes: [postgres:/var/lib/postgresql/data]
+    ports: ["127.0.0.1:5434:5432"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U mail"], interval: 3s, retries: 20 }
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 3s, retries: 20 }
+
+  rspamd:
+    image: rspamd/rspamd:latest
+    volumes:
+      - rspamd:/var/lib/rspamd
+      - ./rspamd/local.d:/etc/rspamd/local.d:ro
+    ports: ["127.0.0.1:11334:11334"]
+    depends_on: { redis: { condition: service_healthy } }
+
+  s3:
+    # Stands in for S3 (MinIO no longer publishes images): SeaweedFS's S3 gateway. Encrypted messages only.
+    image: chrislusf/seaweedfs:latest
+    command: ["server", "-dir=/data", "-s3", "-s3.port=8333", "-s3.config=/etc/seaweedfs/s3.json", "-ip.bind=0.0.0.0"]
+    volumes:
+      - s3:/data
+      - ./seaweedfs/s3.json:/etc/seaweedfs/s3.json:ro
+    ports: ["127.0.0.1:8333:8333"]
+    healthcheck: { test: ["CMD", "wget", "-qO-", "http://127.0.0.1:9333/cluster/status"], interval: 3s, retries: 30 }
+
+  mailpit:
+    # Stands in for the rest of the internet: catches every message the stack sends out
+    image: axllent/mailpit:latest
+    ports: ["127.0.0.1:8025:8025"]
+
+  api:
+    build: ./server
+    environment:
+      DATABASE_URL: postgres://mail:mail-local@postgres:5432/mail
+      S3_ENDPOINT: http://s3:8333
+      S3_REGION: us-east-1
+      S3_BUCKET: vaultspec-mail
+      S3_ACCESS_KEY: mail
+      S3_SECRET_KEY: mail-local-s3
+      CLOUD_API_URL: ${CLOUD_API_URL:-http://host.docker.internal:8095}
+      INTERNAL_TOKEN: mail-local-internal
+      PORT: "8097"
+      OUTBOUND_SMTP_HOST: mailpit
+      OUTBOUND_SMTP_PORT: "1025"
+    ports: ["127.0.0.1:8097:8097"]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      s3: { condition: service_healthy }
+    healthcheck: { test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8097/health"], interval: 3s, retries: 30 }
+
+  haraka:
+    build: ./haraka
+    environment:
+      MAIL_API_URL: http://api:8097
+      INTERNAL_TOKEN: mail-local-internal
+    ports: ["127.0.0.1:2525:25"]
+    healthcheck: { test: ["CMD", "nc", "-z", "127.0.0.1", "25"], interval: 3s, retries: 20 }
+    depends_on:
+      api: { condition: service_healthy }
+      rspamd: { condition: service_started }

@@ -1,0 +1,4 @@
+# Order matters: the spam score is added before the message is handed to the Mail API
+rspamd
+vaultspec_rcpt
+vaultspec_queue

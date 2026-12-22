@@ -1,0 +1,25 @@
+import { z } from 'zod'
+
+const env = z.object({
+  PORT: z.coerce.number().default(8097),
+  LOG_LEVEL: z.enum(['silent', 'error', 'warn', 'info', 'debug']).default('info'),
+  DATABASE_URL: z.string(),
+  S3_ENDPOINT: z.string().optional(),          // MinIO locally; unset on AWS (S3 itself)
+  S3_REGION: z.string().default('ap-south-1'),
+  S3_BUCKET: z.string(),
+  S3_ACCESS_KEY: z.string().optional(),        // unset on AWS: the server's instance role is used
+  S3_SECRET_KEY: z.string().optional(),
+  CLOUD_API_URL: z.string(),
+  INTERNAL_TOKEN: z.string().min(16),          // Haraka → API; never leaves the private network
+  // Mail to outside addresses: an SMTP relay (Mailpit locally; the outbound Haraka on AWS), signed with DKIM here
+  OUTBOUND_SMTP_HOST: z.string().default('127.0.0.1'),
+  OUTBOUND_SMTP_PORT: z.coerce.number().int().default(1025),
+  DKIM_SELECTOR: z.string().default('vs1'),
+  /** PEM, one key for both domains. Unset locally: a throwaway key is made at start. */
+  DKIM_PRIVATE_KEY: z.string().optional(),
+  SENDS_PER_DAY: z.coerce.number().int().default(500),
+  MAX_MESSAGE_BYTES: z.coerce.number().default(25 * 1024 * 1024),
+})
+
+export type Config = z.infer<typeof env>
+export const loadConfig = (source: NodeJS.ProcessEnv = process.env): Config => env.parse(source)
