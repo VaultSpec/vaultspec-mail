@@ -5,7 +5,7 @@ import { accounts } from './api'
 
 type Step = { kind: 'password' } | { kind: 'code'; complete: (code: string) => Promise<SignedIn> }
 
-export function SignIn({ onSignedIn, onSample }: { onSignedIn: (s: SignedIn) => Promise<void>; onSample: () => void }) {
+export function SignIn({ onSignedIn, onSignUp, onSample }: { onSignedIn: (s: SignedIn) => Promise<void>; onSignUp: () => void; onSample: () => void }) {
   const [name, setName] = useState('')
   const [password, setPassword] = useState('')
   const [code, setCode] = useState('')
@@ -67,6 +67,7 @@ export function SignIn({ onSignedIn, onSample }: { onSignedIn: (s: SignedIn) => 
             <button type="button" className="btn btn-secondary" onClick={() => { setStep({ kind: 'password' }); setCode(''); setError('') }}>Back</button>
           </form>
         )}
+        {step.kind === 'password' && <p className="auth-switch">New to VaultSpec? <button className="link" onClick={onSignUp}>Create your address</button></p>}
         <button className="link auth-sample" onClick={onSample}>Look around with sample mail instead</button>
       </div>
     </main>

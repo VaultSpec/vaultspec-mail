@@ -6,20 +6,23 @@ const BARS: [number, number, number][] = [
   [55, 15, 78], [61, 18, 72], [67, 23, 62], [73, 28, 52], [79, 33, 42], [85, 37, 34],
 ]
 
+/** The VaultSpec Mail icon: the twelve-bar mark with an envelope cut out, on violet. Same as /landing/mail.svg. */
 export function Logo({ size = 30 }: { size?: number }) {
   const id = useId().replace(/:/g, '')
   return (
     <svg width={size} height={size} viewBox="0 0 108 108" aria-hidden="true">
       <defs>
-        <linearGradient id={`g${id}`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#FF5A36" /><stop offset="1" stopColor="#FF2E7E" /></linearGradient>
+        <linearGradient id={`g${id}`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#5B6CFF" /><stop offset="1" stopColor="#A24DFF" /></linearGradient>
         <mask id={`m${id}`}>
           <rect width="108" height="108" fill="#fff" />
-          <circle cx="54" cy="47" r="7.5" fill="#000" />
-          <polygon points="51,50 57,50 59.5,70 48.5,70" fill="#000" />
+          <g fill="none" stroke="#000" strokeWidth="4.5" strokeLinejoin="round" strokeLinecap="round">
+            <rect x="31" y="38" width="46" height="32" rx="4" />
+            <path d="M33 41 L54 57 L75 41" />
+          </g>
         </mask>
       </defs>
       <rect width="108" height="108" rx="24.3" fill={`url(#g${id})`} />
-      <g transform="translate(54 54) scale(0.75) translate(-54 -54)" fill="#fff" mask={`url(#m${id})`}>
+      <g fill="#fff" mask={`url(#m${id})`}>
         {BARS.map(([x, y, h]) => <rect key={x} x={x} y={y} width="4" height={h} rx="2" />)}
       </g>
     </svg>
