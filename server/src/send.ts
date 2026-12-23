@@ -57,6 +57,7 @@ export function sendRoutes(app: FastifyInstance, deps: Deps) {
        RETURNING seq`,
       [id, userId, blob.length, bodyKey, JSON.stringify(c.wrappedKeys), c.summary, c.state],
     )
+    deps.usage?.changed(userId)
     return { id, seq: Number(rows[0].seq) }
   })
 
@@ -116,6 +117,7 @@ export function sendRoutes(app: FastifyInstance, deps: Deps) {
          WHERE id = $1 AND user_id = $2 AND kind = 'draft' AND deleted_at IS NULL RETURNING body_key`, [body.draftId, account.id])
       if (rows.length) await deps.storage.delete(rows[0].body_key)
     }
+    for (const userId of new Set([account.id, ...plan.map((p) => p.userId)])) deps.usage?.changed(userId)
     return { sent: true, copies: plan.length }
   })
 }

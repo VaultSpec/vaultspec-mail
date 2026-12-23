@@ -5,6 +5,7 @@ import { loadConfig } from '../src/config.ts'
 import { connect, migrate } from '../src/db.ts'
 import { HttpError } from '../src/errors.ts'
 import { Storage } from '../src/storage.ts'
+import { UsageReporter } from '../src/usage.ts'
 import { addressKeyMessage, AAD } from '../src/crypto/vsm.ts'
 import { keysToJSON, publicKeysOf, random, seal, sign, utf8 } from '../src/crypto/vsp.ts'
 import type { PrivateKeys } from '../src/crypto/vsp.ts'
@@ -48,7 +49,8 @@ export class FakeOutbound {
   }
 }
 
-export async function setup() {
+/** driveUrl: report storage to a stand-in Drive at once (no waiting between changes). */
+export async function setup(opts: { driveUrl?: string } = {}) {
   const admin = new pg.Client({ connectionString: ADMIN_URL })
   await admin.connect()
   await admin.query('DROP DATABASE IF EXISTS mail_test WITH (FORCE)')
@@ -60,7 +62,8 @@ export async function setup() {
   await storage.ensureBucket()
   const cloud = new FakeCloud()
   const outbound = new FakeOutbound()
-  const app = buildApp({ config: testConfig, db, storage, cloud, outbound })
+  const usage = opts.driveUrl ? new UsageReporter(db, { DRIVE_API_URL: opts.driveUrl, DRIVE_INTERNAL_TOKEN: 'drive-test-internal-token' }, 0) : undefined
+  const app = buildApp({ config: testConfig, db, storage, cloud, outbound, usage })
   await app.ready()
   return { app, db, storage, cloud, outbound, close: async () => { await app.close(); await db.end() } }
 }

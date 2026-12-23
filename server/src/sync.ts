@@ -62,6 +62,7 @@ export function syncRoutes(app: FastifyInstance, deps: Deps) {
     )
     if (!rows.length) throw new HttpError(404, 'not_found', 'Message not found.')
     await deps.storage.delete(rows[0].body_key)
+    deps.usage?.changed(request.account!.id)
     return { seq: Number(rows[0].seq) }
   })
 
