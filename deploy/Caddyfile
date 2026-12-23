@@ -32,9 +32,19 @@ mail.vaultspec.me {
 
 	@hashed path /assets/*
 	header @hashed Cache-Control "public, max-age=31536000, immutable"
+	@landing path /landing/*
+	header @landing Cache-Control "public, max-age=86400"
+
+	# The mail app (React) at /app/; the product page at /
+	redir /app /app/ 308
+	handle /app/* {
+		header X-Robots-Tag "noindex"
+		try_files {path} /app/index.html
+		file_server
+	}
 
 	handle {
-		try_files {path} /index.html
+		try_files {path} {path}/index.html /index.html
 		file_server
 	}
 }

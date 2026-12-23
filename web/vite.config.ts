@@ -7,6 +7,8 @@ const MAIL = process.env.MAIL_API_URL ?? 'http://127.0.0.1:8097'
 
 export default defineConfig({
   plugins: [react()],
+  // Two pages: the product page at / (static HTML) and the mail app at /app/
+  build: { rollupOptions: { input: { home: 'index.html', app: 'app/index.html' } } },
   server: {
     port: 5190, strictPort: true,
     proxy: {
