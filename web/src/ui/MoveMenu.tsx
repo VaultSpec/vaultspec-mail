@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Check, Plus } from 'lucide-react'
 import { domainOf, type Message, type Section } from '../sorter'
-import { Dot } from './bits'
+import { SectionMark } from './bits'
 
 export type Always = null | 'sender' | 'domain'
 
@@ -57,7 +57,7 @@ export function MoveMenu({ anchor, message, sections, current, onMove, onNewSect
       <div className="menu-h">Move to section</div>
       {sections.filter((s) => !s.hidden).map((s, i) => (
         <button key={s.id} role="menuitemradio" aria-checked={s.id === current} className={`mi${s.id === current ? ' current' : ''}`} onClick={() => pick(s.id)}>
-          <Dot section={s} />{s.name}
+          <SectionMark section={s} />{s.name}
           {s.id === current ? <Check size={15} className="check" /> : <span className="kbd" style={{ marginLeft: 'auto' }}>{i + 1}</span>}
         </button>
       ))}

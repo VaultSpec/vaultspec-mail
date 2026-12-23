@@ -1,4 +1,5 @@
-/* VaultSpec Mail for the web. Tokens are the VaultSpec app tokens (Pass web, iOS, Android). */
+/* VaultSpec Mail for the web. Grounds and surfaces are the VaultSpec app tokens (Pass web, iOS, Android); the accent
+   is Mail's own, from the Mail icon's violet (#5B6CFF to #A24DFF), deepened just enough for white text to pass AA. */
 
 :root {
   --bg: #0b0b0c;
@@ -12,12 +13,13 @@
   --body: #d9d9df;
   --muted: #9a9aa3;
   --faint: #6b6b73;
-  --accent: #d83a16;
-  --accent-text: #ff6a45;
+  --accent: #6a5cff;
+  --accent-text: #a69cff;
   --danger: #ff5a5f;
   --success: #34d399;
   --favorite: #ffd23f;
-  --gradient: linear-gradient(90deg, #d83a16, #d41f63);
+  --gradient: linear-gradient(90deg, #4f5ef5, #9440f5);
+  --logo: linear-gradient(135deg, #5b6cff, #a24dff);
   --shadow: 0 24px 64px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.4);
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, Roboto, "Helvetica Neue", sans-serif;
   --mono: ui-monospace, "SF Mono", SFMono-Regular, "Cascadia Code", Menlo, Consolas, monospace;
@@ -27,13 +29,13 @@
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
     --bg: #ffffff; --side: #f2f2f4; --surface: #f2f2f4; --raised: #e9e9ed; --pressed: #e0e0e5; --outline: #e4e4e8; --strong: #d0d0d7;
-    --text: #131a2e; --body: #2c3345; --muted: #5b6478; --faint: #8b92a3; --accent-text: #c4341a; --danger: #d93036; --success: #12855c;
+    --text: #131a2e; --body: #2c3345; --muted: #5b6478; --faint: #8b92a3; --accent-text: #5b46e5; --danger: #d93036; --success: #12855c;
     --shadow: 0 24px 64px rgba(20, 20, 30, 0.16), 0 2px 8px rgba(20, 20, 30, 0.08); color-scheme: light;
   }
 }
 :root[data-theme="light"] {
   --bg: #ffffff; --side: #f2f2f4; --surface: #f2f2f4; --raised: #e9e9ed; --pressed: #e0e0e5; --outline: #e4e4e8; --strong: #d0d0d7;
-  --text: #131a2e; --body: #2c3345; --muted: #5b6478; --faint: #8b92a3; --accent-text: #c4341a; --danger: #d93036; --success: #12855c;
+  --text: #131a2e; --body: #2c3345; --muted: #5b6478; --faint: #8b92a3; --accent-text: #5b46e5; --danger: #d93036; --success: #12855c;
   --shadow: 0 24px 64px rgba(20, 20, 30, 0.16), 0 2px 8px rgba(20, 20, 30, 0.08); color-scheme: light;
 }
 
@@ -73,6 +75,9 @@ input, textarea { caret-color: var(--accent-text); }
 .link:hover { text-decoration: underline; text-underline-offset: 3px; }
 .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; display: inline-block; background: var(--c); }
 .dot.lg { width: 10px; height: 10px; }
+.mark { display: inline-grid; place-items: center; width: 18px; height: 18px; flex: none; color: var(--c); }
+.mark.lg { width: 22px; height: 22px; }
+.mark svg { display: block; }
 .input { height: 38px; width: 100%; padding: 0 12px; border-radius: 12px; background: var(--bg); border: 1px solid var(--outline); outline: none; transition: border-color .15s, box-shadow .15s; }
 .input:focus { border-color: var(--accent-text); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-text) 18%, transparent); }
 .input::placeholder { color: var(--faint); }
@@ -98,7 +103,7 @@ select.input { appearance: none; padding-right: 30px; background: var(--bg) url(
 .nav[aria-current="page"] { background: var(--raised); color: var(--text); font-weight: 600; }
 .nav .count { margin-left: auto; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--muted); }
 .nav[aria-current="page"] .count { color: var(--text); }
-.nav .dot { margin: 0 3px; }
+.nav .mark { margin: 0 1px; }
 .side-foot { margin-top: auto; padding-top: 14px; display: flex; flex-direction: column; gap: 2px; }
 .addr { display: flex; align-items: center; gap: 10px; padding: 10px; margin-top: 8px; border-top: 1px solid var(--outline); font-size: 12px; }
 .addr b { display: block; font-size: 13px; }
@@ -232,6 +237,10 @@ select.input { appearance: none; padding-right: 30px; background: var(--bg) url(
 .swatches { display: flex; gap: 6px; flex-wrap: wrap; }
 .swatch { width: 22px; height: 22px; border-radius: 50%; background: var(--c); border: 2px solid transparent; box-shadow: inset 0 0 0 1px var(--strong); outline: 2px solid transparent; }
 .swatch[aria-pressed="true"] { outline-color: var(--text); border-color: var(--bg); }
+.icons { display: flex; gap: 4px; flex-wrap: wrap; }
+.icon-pick { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; color: var(--muted); border: 1px solid transparent; transition: background .15s, color .15s; }
+.icon-pick:hover { background: var(--raised); color: var(--text); }
+.icon-pick[aria-pressed="true"] { background: var(--raised); border-color: var(--strong); color: var(--c); }
 .form { display: grid; gap: 12px; padding: 16px 18px; border-top: 1px solid var(--outline); background: color-mix(in srgb, var(--surface) 50%, transparent); }
 .form .r { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .note { margin-top: 20px; font-size: 13px; color: var(--muted); display: flex; gap: 8px; align-items: flex-start; max-width: 70ch; }

@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { ArrowDown, ArrowRight, ArrowUp, Eye, EyeOff, Info, Menu, Pencil, Plus, RotateCcw, Trash2 } from 'lucide-react'
-import { PALETTE, ruleText, type Rule, type RuleKind, type Section } from '../sorter'
+import { iconOf, PALETTE, ruleText, SECTION_ICONS, type Rule, type RuleKind, type Section } from '../sorter'
 import type { Action } from '../store'
 import { uid } from '../store'
-import { Dot } from './bits'
+import { SECTION_ICON, SectionMark } from './bits'
 
 const ALWAYS_ON: [string, string][] = [
   ['Receipts from payment services, like Razorpay and Stripe', 'transactional'],
@@ -66,7 +66,7 @@ function Rules({ sections, rules, dispatch }: { sections: Section[]; rules: Rule
       <button className="toggle" role="switch" aria-checked={r.enabled} aria-label={`${r.enabled ? 'Turn off' : 'Turn on'}: ${ruleText(r)}`} onClick={() => dispatch({ type: 'updateRule', id: r.id, patch: { enabled: !r.enabled } })} />
       <div className="main"><b>{ruleText(r)}</b></div>
       <ArrowRight size={15} className="arrow" />
-      <Dot section={byId.get(r.sectionId)} />
+      <SectionMark section={byId.get(r.sectionId)} />
       <SectionPicker value={r.sectionId} sections={sections} label="Goes to section" onChange={(id) => dispatch({ type: 'updateRule', id: r.id, patch: { sectionId: id } })} />
       <button className="icon-btn" aria-label="Move up" disabled={list[0] === r} onClick={() => dispatch({ type: 'reorderRule', id: r.id, by: -1 })}><ArrowUp size={15} /></button>
       <button className="icon-btn" aria-label="Move down" disabled={list[list.length - 1] === r} onClick={() => dispatch({ type: 'reorderRule', id: r.id, by: 1 })}><ArrowDown size={15} /></button>
@@ -109,7 +109,7 @@ function Rules({ sections, rules, dispatch }: { sections: Section[]; rules: Rule
       <div className="group">
         <div className="group-h">After your rules, VaultSpec Mail sorts by what the message is</div>
         {ALWAYS_ON.map(([text, id]) => (
-          <div key={text} className="line"><div className="main">{text}</div><ArrowRight size={15} className="arrow" /><Dot section={byId.get(id)} /><span style={{ width: 170 }}>{byId.get(id)?.name}</span></div>
+          <div key={text} className="line"><div className="main">{text}</div><ArrowRight size={15} className="arrow" /><SectionMark section={byId.get(id)} /><span style={{ width: 170 }}>{byId.get(id)?.name}</span></div>
         ))}
       </div>
       <p className="note"><Info size={14} /><span>Spam is checked by the server when mail arrives, before it’s encrypted, using the sender’s SPF, DKIM and DMARC results and a spam score. Sections never leave your devices.</span></p>
@@ -117,15 +117,29 @@ function Rules({ sections, rules, dispatch }: { sections: Section[]; rules: Rule
   )
 }
 
-function SectionForm({ initial, onSave, onCancel, submit }: { initial: Pick<Section, 'name' | 'description' | 'color'>; onSave: (v: Pick<Section, 'name' | 'description' | 'color'>) => void; onCancel?: () => void; submit: string }) {
+type SectionLook = Pick<Section, 'name' | 'description' | 'color' | 'icon'>
+
+const ICON_LABEL: Record<string, string> = {
+  user: 'Person', briefcase: 'Briefcase', receipt: 'Receipt', bell: 'Bell', newspaper: 'Newspaper', users: 'People', tag: 'Tag', plane: 'Plane',
+  house: 'House', landmark: 'Bank', 'shopping-bag': 'Shopping bag', 'graduation-cap': 'Graduation cap', 'heart-pulse': 'Health', code: 'Code',
+  car: 'Car', 'gamepad-2': 'Games', utensils: 'Food', star: 'Star',
+}
+
+function SectionForm({ initial, onSave, onCancel, submit }: { initial: SectionLook & { id?: string }; onSave: (v: SectionLook) => void; onCancel?: () => void; submit: string }) {
   const [name, setName] = useState(initial.name)
   const [description, setDescription] = useState(initial.description)
   const [color, setColor] = useState(initial.color)
+  const [icon, setIcon] = useState(iconOf({ id: initial.id ?? '', icon: initial.icon }))
   return (
-    <form className="form" onSubmit={(e) => { e.preventDefault(); if (name.trim()) onSave({ name: name.trim(), description: description.trim(), color }) }}>
+    <form className="form" onSubmit={(e) => { e.preventDefault(); if (name.trim()) onSave({ name: name.trim(), description: description.trim(), color, icon }) }}>
       <div className="r">
         <input className="input" style={{ width: 200, height: 34 }} placeholder="Name, like Travel" value={name} onChange={(e) => setName(e.target.value)} aria-label="Section name" autoFocus={!!onCancel} />
         <input className="input" style={{ flex: 1, minWidth: 200, height: 34 }} placeholder="What goes here (optional)" value={description} onChange={(e) => setDescription(e.target.value)} aria-label="Description" />
+      </div>
+      <div className="r">
+        <div className="icons" role="group" aria-label="Icon" style={{ ['--c' as string]: color }}>
+          {SECTION_ICONS.map((i) => { const Icon = SECTION_ICON[i]; return <button type="button" key={i} className="icon-pick" aria-pressed={icon === i} aria-label={ICON_LABEL[i]} title={ICON_LABEL[i]} onClick={() => setIcon(i)}><Icon size={17} strokeWidth={2.1} /></button> })}
+        </div>
       </div>
       <div className="r">
         <div className="swatches" role="group" aria-label="Colour">
@@ -149,7 +163,7 @@ function Sections({ sections, counts, dispatch }: { sections: Section[]; counts:
         {sections.map((s, i) => (
           <div key={s.id}>
             <div className={`line${s.hidden ? ' off' : ''}`}>
-              <Dot section={s} large />
+              <SectionMark section={s} large />
               <div className="main"><b>{s.name}</b>{!s.builtin && <span className="src" style={{ marginLeft: 8 }}>Yours</span>}<small>{s.description || 'No description'} · {counts[s.id] || 0} in inbox</small></div>
               <button className="icon-btn" aria-label={`Edit ${s.name}`} onClick={() => setEditing(editing === s.id ? null : s.id)}><Pencil size={15} /></button>
               <button className="icon-btn" aria-label={s.hidden ? `Show ${s.name}` : `Hide ${s.name}`} title={s.hidden ? 'Show in sidebar' : 'Hide from sidebar'} disabled={s.id === 'primary'} onClick={() => dispatch({ type: 'updateSection', id: s.id, patch: { hidden: !s.hidden } })}>{s.hidden ? <EyeOff size={15} /> : <Eye size={15} />}</button>
@@ -162,7 +176,7 @@ function Sections({ sections, counts, dispatch }: { sections: Section[]; counts:
         ))}
         <div style={{ borderTop: '1px solid var(--outline)' }}>
           <div className="group-h" style={{ background: 'transparent', paddingBottom: 0 }}><Plus size={14} />New section</div>
-          <SectionForm key={formKey} initial={{ name: '', description: '', color: PALETTE.find((c) => !sections.some((x) => x.color === c)) || PALETTE[6] }} submit="Add section"
+          <SectionForm key={formKey} initial={{ name: '', description: '', icon: 'tag', color: PALETTE.find((c) => !sections.some((x) => x.color === c)) || PALETTE[6] }} submit="Add section"
             onSave={(v) => { dispatch({ type: 'addSection', section: { id: uid('s'), builtin: false, hidden: false, ...v } }); setFormKey(formKey + 1) }} />
         </div>
       </div>

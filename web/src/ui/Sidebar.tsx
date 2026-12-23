@@ -2,7 +2,7 @@ import { Archive, FileText, LogOut, Monitor, Moon, OctagonAlert, PenLine, Send, 
 import type { Folder, Section } from '../sorter'
 import type { State } from '../store'
 import { ME } from '../data'
-import { Avatar, Dot, Logo } from './bits'
+import { Avatar, SectionMark, Logo } from './bits'
 
 export type View = { kind: 'section'; id: string } | { kind: 'folder'; id: Folder | 'starred' } | { kind: 'sorting'; tab: 'sections' | 'rules' }
 
@@ -36,7 +36,7 @@ export function Sidebar({ view, go, sections, unread, folderCounts, theme, setTh
       <div className="side-h"><span>Sections</span><button onClick={() => go({ kind: 'sorting', tab: 'sections' })}>Edit</button></div>
       {sections.filter((s) => !s.hidden).map((s) => (
         <button key={s.id} className="nav" aria-current={here({ kind: 'section', id: s.id })} onClick={() => go({ kind: 'section', id: s.id })}>
-          <Dot section={s} />{s.name}
+          <SectionMark section={s} />{s.name}
           {unread[s.id] ? <span className="count" aria-label={`${unread[s.id]} unread`}>{unread[s.id]}</span> : null}
         </button>
       ))}

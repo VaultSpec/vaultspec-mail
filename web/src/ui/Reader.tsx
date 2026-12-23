@@ -1,6 +1,6 @@
 import { Archive, ArrowLeft, Download, FileText, Inbox, Lock, ShieldAlert, Undo2, MailOpen, OctagonAlert, PenLine, Reply, RotateCcw, Star, Trash2 } from 'lucide-react'
 import { isVaultSpec, type Folder, type Message, type Placement, type Section } from '../sorter'
-import { Avatar, Dot, when } from './bits'
+import { Avatar, SectionMark, when } from './bits'
 
 export function Reader({ message, placement, section, onMoveMenu, onFolder, onStar, onUnread, onReply, onEditDraft, onDeleteForever, onBack }: {
   message?: Message
@@ -46,7 +46,7 @@ export function Reader({ message, placement, section, onMoveMenu, onFolder, onSt
 
   const moveBtn = (label: string) => (
     <button className="pill" aria-haspopup="menu" onClick={(e) => onMoveMenu(e.currentTarget.getBoundingClientRect())}>
-      {section ? <Dot section={section} /> : null}<span className="lbl">{label}</span>
+      {section ? <SectionMark section={section} /> : null}<span className="lbl">{label}</span>
     </button>
   )
 
@@ -120,7 +120,7 @@ export function Reader({ message, placement, section, onMoveMenu, onFolder, onSt
 
         {m.folder === 'inbox' && placement && section && (
           <p className="why">
-            <Dot section={section} />
+            <SectionMark section={section} />
             <span>In <b>{section.name}</b> because {placement.reason}.</span>
             <button className="link" onClick={(e) => onMoveMenu(e.currentTarget.getBoundingClientRect())}>Not right?</button>
           </p>

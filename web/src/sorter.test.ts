@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addRule, classify, DEFAULT_SECTIONS, type Rule } from './sorter'
+import { addRule, classify, DEFAULT_SECTIONS, iconOf, type Rule } from './sorter'
 import { CONTACTS, DEFAULT_RULES, sampleMail } from './data'
 
 const place = (subject: string, rules: Rule[] = DEFAULT_RULES) => {
@@ -49,5 +49,15 @@ describe('your corrections', () => {
   it('falls back when a rule points at a deleted section', () => {
     const rule: Rule = { id: 'g', kind: 'domain', value: 'goindigo.in', sectionId: 'travel', source: 'you', enabled: true }
     expect(place('Booking confirmed', [rule]).sectionId).toBe('transactional')
+  })
+})
+
+describe('section icons', () => {
+  it('built-ins have their own, older or unknown ones fall back', () => {
+    expect(DEFAULT_SECTIONS.map(iconOf)).toEqual(['user', 'briefcase', 'receipt', 'bell', 'newspaper', 'users'])
+    expect(iconOf({ id: 'work' })).toBe('briefcase')
+    expect(iconOf({ id: 's-1' })).toBe('tag')
+    expect(iconOf({ id: 's-2', icon: 'rocket' })).toBe('tag')
+    expect(iconOf({ id: 's-3', icon: 'plane' })).toBe('plane')
   })
 })

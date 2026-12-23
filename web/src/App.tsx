@@ -8,7 +8,7 @@ import { Reader } from './ui/Reader'
 import { MoveMenu, type Always } from './ui/MoveMenu'
 import { Compose, type Draft } from './ui/Compose'
 import { Sorting } from './ui/Sorting'
-import { Dot } from './ui/bits'
+import { SectionMark } from './ui/bits'
 import type { Live } from './live/session'
 import { useLive } from './live/useLive'
 
@@ -92,7 +92,7 @@ export default function App({ live, onSignOut }: { live?: Live; onSignOut?: () =
   const newSection = (name: string) => {
     const used = new Set(state.sections.map((s) => s.color))
     const id = uid('s')
-    const section: Section = { id, name, description: '', color: PALETTE.find((c) => !used.has(c)) || PALETTE[6], builtin: false, hidden: false }
+    const section: Section = { id, name, description: '', color: PALETTE.find((c) => !used.has(c)) || PALETTE[6], icon: 'tag', builtin: false, hidden: false }
     justMade.current.set(id, section)
     dispatch({ type: 'addSection', section })
     return id
@@ -108,7 +108,7 @@ export default function App({ live, onSignOut }: { live?: Live; onSignOut?: () =
     if (view.kind === 'section' && view.id !== sectionId) leave(id)
     const target = sectionsById.get(sectionId) || justMade.current.get(sectionId)
     const name = target?.name || 'the new section'
-    const label = <span className="msg">Moved to <Dot section={target} /><b>{name}</b></span>
+    const label = <span className="msg">Moved to <SectionMark section={target} /><b>{name}</b></span>
     if (always) {
       const rule = ruleFor(always)
       dispatch({ type: 'move', id, sectionId, rule })
