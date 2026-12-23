@@ -2,6 +2,7 @@ import Fastify from 'fastify'
 import { ZodError } from 'zod'
 import type { CloudAccounts } from './cloud.ts'
 import { HttpError } from './errors.ts'
+import { signedIn } from './auth.ts'
 import { internalRoutes } from './internal.ts'
 import { keyRoutes } from './keys.ts'
 import { syncRoutes } from './sync.ts'
@@ -10,7 +11,7 @@ import type { Outbound } from './outbound.ts'
 import type { Config } from './config.ts'
 import type { Db } from './db.ts'
 import type { Storage } from './storage.ts'
-import type { UsageReporter } from './usage.ts'
+import { mailBytes, type UsageReporter } from './usage.ts'
 
 export interface Deps { config: Config; db: Db; storage: Storage; cloud: CloudAccounts
   outbound: Outbound
@@ -44,5 +45,17 @@ export function buildApp(deps: Deps) {
   syncRoutes(app, deps)
   sendRoutes(app, deps)
   internalRoutes(app, deps)
+
+  // The account's storage, shared with Drive: Drive keeps the number, so the Mail app reads it through here
+  app.get('/v1/storage', { preHandler: signedIn(deps.cloud) }, async (request, reply) => {
+    const userId = request.account!.id
+    const s = await deps.usage?.standing(userId, 10_000)
+    if (!s) return reply.code(503).send({ error: 'storage_unknown', message: "Storage can't be checked right now." })
+    // Drive may not have heard the latest (mail from before reporting began): count it here, and tell Drive
+    const mail = await mailBytes(deps.db, userId)
+    if (mail !== s.mail) deps.usage!.changed(userId)
+    const { limit, drive, plan, fullSince, mailBouncesFrom } = s
+    return { used: s.used - s.mail + mail, limit, drive, mail, plan, fullSince, mailBouncesFrom }
+  })
   return app
 }

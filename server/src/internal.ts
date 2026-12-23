@@ -8,11 +8,15 @@ import { HttpError } from './errors.ts'
 export function internalRoutes(app: FastifyInstance, deps: Deps) {
   const only = internal(deps.config.INTERNAL_TOKEN)
 
-  // Haraka, at RCPT TO: accept mail for this address?
+  // Haraka, at RCPT TO: accept mail for this address? 404: no such mailbox. 507: the account's storage has been full
+  // past the grace period, so new mail is bounced until there's space. If Drive can't be reached, mail is taken.
   app.get('/internal/recipient', { preHandler: only }, async (request, reply) => {
     const { address } = z.object({ address: z.string().max(254) }).parse(request.query)
-    const { rowCount } = await deps.db.query('SELECT 1 FROM address_keys WHERE address = $1 AND active', [address.trim().toLowerCase()])
-    return reply.code(rowCount ? 200 : 404).send({ ok: Boolean(rowCount) })
+    const { rows } = await deps.db.query('SELECT user_id FROM address_keys WHERE address = $1 AND active', [address.trim().toLowerCase()])
+    if (!rows[0]) return reply.code(404).send({ ok: false })
+    const standing = await deps.usage?.standing(rows[0].user_id)
+    if (standing && standing.mailAccepts === false) return reply.code(507).send({ ok: false, full: true })
+    return reply.code(200).send({ ok: true })
   })
 
   // Haraka, after DATA: encrypt and store. Any failure is a 5xx, and Haraka tells the sender to try again later.

@@ -307,3 +307,16 @@ a.file:hover { background: var(--raised); border-color: var(--strong); }
 .file .dl { color: var(--faint); margin-left: 4px; }
 .cfiles { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 16px 10px; }
 .cfiles .recip small { color: var(--faint); margin-left: 4px; }
+
+/* Storage, shared with Drive. Mail's share is the accent; Drive's is Drive's teal. */
+.storage { padding: 12px 10px; border-radius: 14px; display: grid; gap: 8px; font-size: 12px; }
+.storage-top { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; }
+.meter { display: flex; height: 6px; border-radius: 999px; background: var(--raised); overflow: hidden; }
+.meter span { display: block; height: 100%; }
+.m-mail { background: var(--accent-text); } .m-drive { background: #2fbfa8; }
+.storage.warn .m-mail { background: #f5a524; } .storage.full .m-mail { background: var(--danger); }
+.legend { display: flex; gap: 14px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.storage-note { margin: 0; color: var(--body); line-height: 1.4; }
+.storage.full .storage-note { color: var(--danger); }

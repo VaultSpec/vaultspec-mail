@@ -65,7 +65,7 @@ export async function setup(opts: { driveUrl?: string } = {}) {
   const usage = opts.driveUrl ? new UsageReporter(db, { DRIVE_API_URL: opts.driveUrl, DRIVE_INTERNAL_TOKEN: 'drive-test-internal-token' }, 0) : undefined
   const app = buildApp({ config: testConfig, db, storage, cloud, outbound, usage })
   await app.ready()
-  return { app, db, storage, cloud, outbound, close: async () => { await app.close(); await db.end() } }
+  return { app, db, storage, cloud, outbound, usage, close: async () => { await app.close(); await db.end() } }
 }
 
 /** What a device does when Mail is set up for an address: make keys, sign them, seal the private half. */
