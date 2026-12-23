@@ -6,7 +6,7 @@
 
 adaptive
 
-Web first (mail.vaultspec.me), then Android (Jetpack Compose, this plan: PLAN-android.md). iPhone, Mac, Windows and Linux follow.
+Web first (mail.vaultspec.me), then Android (Jetpack Compose). iPhone, Mac, Windows and Linux follow.
 
 ## Users
 

@@ -1,4 +1,4 @@
-# VaultSpec Mail, local stack (LOCAL-PLAN.md). Nothing here is for production: passwords are fixed local values.
+# VaultSpec Mail, local stack. Nothing here is for production: passwords are fixed local values.
 #   make up      start everything        make test   API tests against the stack
 #   make smoke   SMTP and API answer     make down   stop (data kept)    make reset   stop and wipe data
 #
