@@ -38,6 +38,8 @@ const person = (p: { name: string; address: string }): Person => ({ name: p.name
 
 export const stateOf = (m: Message): MessageState => ({ read: !m.unread, starred: m.starred, folder: m.folder, section: m.sectionOverride ?? null })
 
+export interface Storage { used: number; limit: number; drive: number; mail: number; plan: string; fullSince: string | null; mailBouncesFrom: string | null }
+
 export class Live {
   readonly api: MailApi
   private keys = new Map<string, AddressKey>()
@@ -50,6 +52,11 @@ export class Live {
 
   private constructor(public session: Session, public account: Who, private mailKey: Uint8Array) {
     this.api = new MailApi(() => this.session, (s) => { this.session = s; this.save() })
+  }
+
+  /** Storage shared with Drive (Drive keeps the number). Null when it can't be checked right now. */
+  async storage(): Promise<Storage | null> {
+    try { return await this.api.json<Storage>('GET', '/v1/storage') } catch { return null }
   }
 
   get addresses() { return this.account.addresses.filter((a) => a.active).sort((a, b) => Number(b.main) - Number(a.main)).map((a) => a.address) }

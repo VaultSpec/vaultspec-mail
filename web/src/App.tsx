@@ -9,7 +9,7 @@ import { MoveMenu, type Always } from './ui/MoveMenu'
 import { Compose, type Draft } from './ui/Compose'
 import { Sorting } from './ui/Sorting'
 import { SectionMark } from './ui/bits'
-import type { Live } from './live/session'
+import type { Live, Storage } from './live/session'
 import { useLive } from './live/useLive'
 
 interface Toast { text: React.ReactNode; undo?: State; extra?: { label: string; run: () => void } }
@@ -29,6 +29,16 @@ const typingIn = (t: EventTarget | null) => t instanceof HTMLElement && (t.isCon
 export default function App({ live, onSignOut }: { live?: Live; onSignOut?: () => void }) {
   const [state, rawDispatch] = useMailStore(!!live)
   const sync = useLive(live, state, rawDispatch)
+  // Storage shared with Drive: checked on open, every few minutes, and when the tab comes back
+  const [storage, setStorage] = useState<Storage | null>(null)
+  useEffect(() => {
+    if (!live) return
+    const check = () => { if (document.visibilityState === 'visible') live.storage().then(setStorage) }
+    check()
+    const timer = setInterval(check, 5 * 60_000)
+    document.addEventListener('visibilitychange', check)
+    return () => { clearInterval(timer); document.removeEventListener('visibilitychange', check) }
+  }, [live])
   const dispatch = sync.send
   const [view, setView] = useState<View>({ kind: 'section', id: 'primary' })
   const [selected, setSelected] = useState<string>()
@@ -197,7 +207,7 @@ export default function App({ live, onSignOut }: { live?: Live; onSignOut?: () =
   return (
     <div className={`shell${view.kind === 'sorting' ? ' wide' : ''}${drawer ? ' drawer' : ''}`} data-pane={pane}>
       <Sidebar view={view} go={go} sections={state.sections} unread={unread} folderCounts={folderCounts} theme={state.theme}
-        setTheme={(theme) => dispatch({ type: 'theme', theme })} signOut={onSignOut} compose={() => { setDraft({ to: [], subject: '', body: '' }); setDrawer(false) }} />
+        setTheme={(theme) => dispatch({ type: 'theme', theme })} signOut={onSignOut} storage={storage} compose={() => { setDraft({ to: [], subject: '', body: '' }); setDrawer(false) }} />
       {drawer && <div className="scrim" onClick={() => setDrawer(false)} />}
 
       {view.kind === 'sorting' ? (
