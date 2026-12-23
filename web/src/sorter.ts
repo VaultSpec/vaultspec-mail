@@ -7,6 +7,8 @@ export interface Section {
   id: string
   name: string
   color: string
+  /** One of SECTION_ICONS. Missing on sections saved before icons existed: see iconOf(). */
+  icon?: string
   description: string
   builtin: boolean
   hidden: boolean
@@ -63,15 +65,25 @@ export interface Message {
 
 export interface Placement { sectionId: string; reason: string; ruleId?: string }
 
-export const PALETTE = ['var(--text)', '#4f7bff', '#34d399', '#8a6bff', '#ffb020', '#ff3d86', '#22d3ee', '#a3e635', '#ff6a45', '#c084fc', '#ffd23f']
+export const PALETTE = ['var(--text)', '#4f7bff', '#34d399', '#22d3ee', '#ffb020', '#ff3d86', '#a3e635', '#ff6a45', '#c084fc', '#ffd23f', '#f472b6']
+
+/** Icons a section can have (Lucide names). The first six are the built-in sections' own. */
+export const SECTION_ICONS = ['user', 'briefcase', 'receipt', 'bell', 'newspaper', 'users', 'tag', 'plane', 'house', 'landmark', 'shopping-bag',
+  'graduation-cap', 'heart-pulse', 'code', 'car', 'gamepad-2', 'utensils', 'star'] as const
+
+const BUILTIN_ICONS: Record<string, string> = { primary: 'user', work: 'briefcase', transactional: 'receipt', updates: 'bell', newsletters: 'newspaper', social: 'users' }
+
+/** A section's icon, with a fallback for sections saved before icons (or with one this version doesn't know). */
+export const iconOf = (s: Pick<Section, 'id' | 'icon'>): string =>
+  s.icon && (SECTION_ICONS as readonly string[]).includes(s.icon) ? s.icon : BUILTIN_ICONS[s.id] ?? 'tag'
 
 export const DEFAULT_SECTIONS: Section[] = [
-  { id: 'primary', name: 'Primary', color: 'var(--text)', description: 'People you know and mail that needs you.', builtin: true, hidden: false },
-  { id: 'work', name: 'Work', color: '#4f7bff', description: 'Colleagues, clients and the tools you work in.', builtin: true, hidden: false },
-  { id: 'transactional', name: 'Transactional', color: '#34d399', description: 'Receipts, orders, payments, bookings and sign-in codes.', builtin: true, hidden: false },
-  { id: 'updates', name: 'Updates', color: '#8a6bff', description: 'Notifications and alerts from services you use.', builtin: true, hidden: false },
-  { id: 'newsletters', name: 'Newsletters', color: '#ffb020', description: 'Mailing lists and newsletters you subscribed to.', builtin: true, hidden: false },
-  { id: 'social', name: 'Social', color: '#ff3d86', description: 'Social networks and community sites.', builtin: true, hidden: false },
+  { id: 'primary', name: 'Primary', color: 'var(--text)', icon: 'user', description: 'People you know and mail that needs you.', builtin: true, hidden: false },
+  { id: 'work', name: 'Work', color: '#4f7bff', icon: 'briefcase', description: 'Colleagues, clients and the tools you work in.', builtin: true, hidden: false },
+  { id: 'transactional', name: 'Transactional', color: '#34d399', icon: 'receipt', description: 'Receipts, orders, payments, bookings and sign-in codes.', builtin: true, hidden: false },
+  { id: 'updates', name: 'Updates', color: '#22d3ee', icon: 'bell', description: 'Notifications and alerts from services you use.', builtin: true, hidden: false },
+  { id: 'newsletters', name: 'Newsletters', color: '#ffb020', icon: 'newspaper', description: 'Mailing lists and newsletters you subscribed to.', builtin: true, hidden: false },
+  { id: 'social', name: 'Social', color: '#ff3d86', icon: 'users', description: 'Social networks and community sites.', builtin: true, hidden: false },
 ]
 
 export const domainOf = (email: string) => email.slice(email.lastIndexOf('@') + 1).toLowerCase()

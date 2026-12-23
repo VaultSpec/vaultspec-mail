@@ -39,8 +39,9 @@
   --navy-line-strong: rgba(169, 190, 225, .32);
   --navy-link: #9db8ff;
   /* Inks */
-  --ember: #d83a16;
-  --ember-hover: #bf3010;
+  /* Mail's action colour: the Mail icon's violet, deep enough for white text (5.6:1). */
+  --ember: #5b4cf0;
+  --ember-hover: #4a3bdc;
   --cobalt: #3d6bff;
   --magenta: #ff2e7e;
   --iris: linear-gradient(90deg, #4f7bff 0%, #8a6bff 40%, #ff3d86 75%, #ff6a45 100%);
@@ -101,7 +102,7 @@ main { overflow-x: clip; }
 }
 .btn:active { transform: translateY(1px); }
 .btn svg { width: 18px; height: 18px; flex: none; }
-.btn-primary { background: var(--ember); color: #fff; box-shadow: 0 1px 2px rgba(120, 25, 5, .3), 0 10px 24px -12px rgba(216, 58, 22, .7); }
+.btn-primary { background: var(--ember); color: #fff; box-shadow: 0 1px 2px rgba(40, 25, 120, .3), 0 10px 24px -12px rgba(91, 76, 240, .7); }
 .btn-primary:hover { background: var(--ember-hover); }
 .btn-ghost { border-color: var(--line-strong); color: var(--text); background: transparent; }
 .btn-ghost:hover { border-color: var(--text); }
@@ -323,7 +324,7 @@ main { overflow-x: clip; }
 .dl .status { font-size: .875rem; font-weight: 600; color: var(--faint); padding: 8px 12px; border: 1px dashed var(--line-strong); border-radius: 8px; }
 @media (max-width: 680px) { .dl { grid-template-columns: 44px 1fr; } .dl > svg { width: 40px; height: 40px; padding: 9px; } .dl .dl-action { grid-column: 1 / -1; grid-row: auto; justify-content: flex-start; margin-top: 8px; } .dl p { grid-column: 2; } }
 /* The Mac row's download link is the page's release marker (scripts/pass-page.py in pass-ios), styled as the button. */
-.dl-action .inline { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 22px; border-radius: 10px; background: var(--ember); color: #fff; font-weight: 600; text-decoration: none; box-shadow: 0 1px 2px rgba(120, 25, 5, .3), 0 10px 24px -12px rgba(216, 58, 22, .7); transition: background-color .2s var(--ease); }
+.dl-action .inline { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 22px; border-radius: 10px; background: var(--ember); color: #fff; font-weight: 600; text-decoration: none; box-shadow: 0 1px 2px rgba(40, 25, 120, .3), 0 10px 24px -12px rgba(91, 76, 240, .7); transition: background-color .2s var(--ease); }
 .dl-action .inline::before { content: ""; width: 18px; height: 18px; background: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11M7 10l5 5 5-5M5 20h14'/%3E%3C/svg%3E") center / contain no-repeat; }
 .dl-action .inline:hover { background: var(--ember-hover); }
 .dl-foot { margin-top: 22px; color: var(--muted); font-size: .9688rem; }

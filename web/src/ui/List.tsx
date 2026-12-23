@@ -1,6 +1,6 @@
 import { Menu, Paperclip, Search, Star } from 'lucide-react'
 import type { Message, Placement, Section } from '../sorter'
-import { Avatar, Dot, when } from './bits'
+import { Avatar, SectionMark, when } from './bits'
 
 export type Filter = 'all' | 'unread' | 'files'
 
@@ -27,7 +27,7 @@ export function List({ title, description, section, messages, placements, sectio
       <header className="list-head">
         <div className="list-title">
           <button className="icon-btn drawer-btn" aria-label="Open mailboxes" onClick={openDrawer}><Menu size={18} /></button>
-          {section && <Dot section={section} large />}
+          {section && <SectionMark section={section} large />}
           <h1>{title}</h1>
         </div>
         <p className="list-desc">{description}</p>
@@ -66,7 +66,7 @@ export function List({ title, description, section, messages, placements, sectio
                 <span className="prev truncate" style={{ display: 'block' }}>{m.body.join(' ')}</span>
                 {(showSection && sec) || m.attachments?.length ? (
                   <span className="meta">
-                    {showSection && sec && <span className="tag"><Dot section={sec} />{sec.name}</span>}
+                    {showSection && sec && <span className="tag"><SectionMark section={sec} />{sec.name}</span>}
                     {m.attachments?.length ? <span className="tag"><Paperclip size={12} />{m.attachments.length === 1 ? m.attachments[0].name : `${m.attachments.length} files`}</span> : null}
                   </span>
                 ) : null}

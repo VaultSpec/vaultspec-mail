@@ -1,5 +1,6 @@
 import { useId } from 'react'
-import type { Section } from '../sorter'
+import { Bell, Briefcase, Car, Code, Gamepad2, GraduationCap, HeartPulse, House, Landmark, Newspaper, Plane, Receipt, ShoppingBag, Star, Tag, User, Users, Utensils, type LucideIcon } from 'lucide-react'
+import { iconOf, type Section } from '../sorter'
 
 const BARS: [number, number, number][] = [
   [19, 37, 34], [25, 33, 42], [31, 28, 52], [37, 23, 62], [43, 18, 72], [49, 15, 78],
@@ -39,8 +40,20 @@ export function Avatar({ name, email, large }: { name: string; email: string; la
   return <span className={`avatar${large ? ' lg' : ''}`} style={{ background: TONES[h % TONES.length] }} aria-hidden="true">{initials}</span>
 }
 
-export const Dot = ({ section, large }: { section?: Section; large?: boolean }) =>
-  <span className={`dot${large ? ' lg' : ''}`} style={{ ['--c' as string]: section?.color || 'var(--faint)' }} aria-hidden="true" />
+/** Lucide components for SECTION_ICONS (sorter.ts), by name. */
+export const SECTION_ICON: Record<string, LucideIcon> = {
+  user: User, briefcase: Briefcase, receipt: Receipt, bell: Bell, newspaper: Newspaper, users: Users, tag: Tag, plane: Plane, house: House,
+  landmark: Landmark, 'shopping-bag': ShoppingBag, 'graduation-cap': GraduationCap, 'heart-pulse': HeartPulse, code: Code, car: Car,
+  'gamepad-2': Gamepad2, utensils: Utensils, star: Star,
+}
+
+/** A section's icon in its own ink. Always shown next to the section's name, so it's decoration for screen readers. */
+export function SectionMark({ section, large }: { section?: Section; large?: boolean }) {
+  const Icon = section ? SECTION_ICON[iconOf(section)] ?? Tag : Tag
+  return <span className={`mark${large ? ' lg' : ''}`} style={{ ['--c' as string]: section?.color || 'var(--faint)' }} aria-hidden="true">
+    <Icon size={large ? 18 : 16} strokeWidth={2.1} />
+  </span>
+}
 
 export function when(iso: string, long = false) {
   const d = new Date(iso), now = new Date()
