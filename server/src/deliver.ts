@@ -48,6 +48,7 @@ export async function deliver(deps: Deps, inbound: Inbound): Promise<string[]> {
       [messageId, userId, body.length, bodyKey, JSON.stringify(wrapped), summary],
     )
     stored.push(messageId)
+    deps.usage?.changed(userId)
   }
   return stored
 }

@@ -10,9 +10,12 @@ import type { Outbound } from './outbound.ts'
 import type { Config } from './config.ts'
 import type { Db } from './db.ts'
 import type { Storage } from './storage.ts'
+import type { UsageReporter } from './usage.ts'
 
 export interface Deps { config: Config; db: Db; storage: Storage; cloud: CloudAccounts
-  outbound: Outbound }
+  outbound: Outbound
+  /** Reports storage to Drive when an account's mail changes (optional: tests and setups without Drive) */
+  usage?: UsageReporter }
 
 export function buildApp(deps: Deps) {
   // trustProxy: only Caddy on the same host reaches the API, and it sets X-Forwarded-For
