@@ -3,7 +3,7 @@
 // The crypto values are random each run; commit the output and copy it into each app's spec/ folder.
 import { writeFileSync } from 'node:fs'
 import { AAD, decryptBody, encryptBody, encryptSummary, unwrapMessageKey, wrapMessageKey, addressKeyMessage, type Summary } from '../src/crypto/vsm.ts'
-import { b64, publicKeysOf, random, seal, utf8, xwingPublicKey, type PrivateKeys } from '../src/crypto/vsp.ts'
+import { b64, encryptJSON, keysToJSON, publicKeysOf, random, seal, sign, utf8, xwingPublicKey, type PrivateKeys } from '../src/crypto/vsp.ts'
 import { addRule, classify, DEFAULT_SECTIONS, type Rule } from '../src/sorter.ts'
 import { CONTACTS, DEFAULT_RULES, sampleMail } from '../src/data.ts'
 
@@ -31,6 +31,15 @@ const state = { read: true, starred: false, folder: 'inbox', section: 'work' }
 const userId = 'a3c5e7f9-1b2d-4f6a-8c0e-2d4f6a8c0e1b'
 const settingsKey = random(32)
 const settings = { sections: DEFAULT_SECTIONS, rules: DEFAULT_RULES }
+// What PUT /v1/addresses/:address/key carries, made as the web's Live.ensureAddressKeys makes it
+const mailKey = random(32)
+const owned = 'asha@vaultspecmail.com'
+const addressKeys = {
+  mailKey: hex(mailKey), address: owned, publicKeys: keysToJSON(publicKeysOf(priv)),
+  signature: sign(priv, addressKeyMessage(owned, publicKeysOf(priv))),
+  privateKeys: await encryptJSON(mailKey, keysToJSON(priv), AAD.addressPrivateKeys(owned)),
+  plaintext: keysToJSON(priv),
+}
 
 writeFileSync(new URL('vsm-vectors.json', out), JSON.stringify({
   about: 'VaultSpec Mail format v1 vectors, made by web/scripts/vectors.ts. Every app must open these and get the plaintext back.',
@@ -39,6 +48,7 @@ writeFileSync(new URL('vsm-vectors.json', out), JSON.stringify({
     state: AAD.state(messageId), addressPrivateKeys: AAD.addressPrivateKeys('asha@vaultspecmail.com'), settings: AAD.settings(userId),
   },
   addressKey: { address: 'Asha@VaultSpecMail.com', publicKeys: { xwing: hex(publicKeysOf(priv).xwing), ed25519: hex(publicKeysOf(priv).ed25519), mldsa65: hex(publicKeysOf(priv).mldsa65) }, message: hex(addressKeyMessage('Asha@VaultSpecMail.com', publicKeysOf(priv))) },
+  addressKeys,
   messageId, keyId, userId,
   xwingSeed: hex(seed), messageKey: hex(messageKey), wrapped,
   summary: { plaintext: summary, envelope: await encryptSummary(messageKey, summary, messageId) },
