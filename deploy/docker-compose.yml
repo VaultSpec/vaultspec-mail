@@ -57,7 +57,12 @@ services:
     build: ../haraka
     restart: unless-stopped
     entrypoint: ["/bin/sh", "/deploy/start.sh"]
-    environment: { MAIL_API_URL: "http://api:8097", INTERNAL_TOKEN: "${INTERNAL_TOKEN:?}" }
+    environment:
+      MAIL_API_URL: "http://api:8097"
+      INTERNAL_TOKEN: "${INTERNAL_TOKEN:?}"
+      # AWS blocks port 25 going out: outgoing mail goes to our relay on Hostinger (only this server may use it)
+      RELAY_HOST: relay.vaultspecmail.com
+      RELAY_PORT: "587"
     ports: ["25:25"]                  # 587 stays on the private network: only the Mail API relays
     volumes:
       - ./haraka:/deploy:ro
