@@ -11,6 +11,8 @@ const env = z.object({
   S3_SECRET_KEY: z.string().optional(),
   CLOUD_API_URL: z.string(),
   INTERNAL_TOKEN: z.string().min(16),          // Haraka → API; never leaves the private network
+  // VaultSpec Cloud → API, for its notices to outside addresses (/internal/system-mail). Unset: no such route.
+  SYSTEM_MAIL_TOKEN: z.preprocess((v) => (v === '' ? undefined : v), z.string().min(32).optional()),
   // Mail to outside addresses: an SMTP relay (Mailpit locally; the outbound Haraka on AWS), signed with DKIM here
   OUTBOUND_SMTP_HOST: z.string().default('127.0.0.1'),
   OUTBOUND_SMTP_PORT: z.coerce.number().int().default(1025),

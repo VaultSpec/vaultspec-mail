@@ -7,6 +7,7 @@ import { internalRoutes } from './internal.ts'
 import { keyRoutes } from './keys.ts'
 import { syncRoutes } from './sync.ts'
 import { sendRoutes } from './send.ts'
+import { systemMailRoutes } from './system.ts'
 import type { Outbound } from './outbound.ts'
 import type { Config } from './config.ts'
 import type { Db } from './db.ts'
@@ -45,6 +46,7 @@ export function buildApp(deps: Deps) {
   syncRoutes(app, deps)
   sendRoutes(app, deps)
   internalRoutes(app, deps)
+  systemMailRoutes(app, deps)
 
   // The account's storage, shared with Drive: Drive keeps the number, so the Mail app reads it through here
   app.get('/v1/storage', { preHandler: signedIn(deps.cloud) }, async (request, reply) => {
