@@ -107,6 +107,7 @@ function AccountTab({ account, ops, setAccount, notify }: { account: Account; op
             <div className="r"><button className="btn btn-primary btn-sm" disabled={busy}>Confirm</button><button type="button" className="btn btn-secondary btn-sm" onClick={() => { setStep('idle'); setError('') }}>Cancel</button></div>
           </form>
         )}
+        <div className="line"><div className="main"><b>Emails from VaultSpec</b><small>Notices about your account, like a new sign-in or a password change, go to your main address and your recovery email. Codes for getting back in go only to your recovery email, because you can't open your inbox when you're locked out.</small></div></div>
       </section>
     </>
   )
