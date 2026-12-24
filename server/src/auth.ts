@@ -7,7 +7,7 @@ declare module 'fastify' {
   interface FastifyRequest { account?: CloudAccount }
 }
 
-function bearer(request: FastifyRequest): string | null {
+export function bearer(request: FastifyRequest): string | null {
   const h = request.headers.authorization
   return h?.startsWith('Bearer ') ? h.slice(7) : null
 }

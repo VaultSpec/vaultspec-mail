@@ -2,7 +2,7 @@ import type { FastifyInstance } from 'fastify'
 import { simpleParser } from 'mailparser'
 import { z } from 'zod'
 import type { Deps } from './app.ts'
-import { signedIn } from './auth.ts'
+import { bearer, signedIn } from './auth.ts'
 import { HttpError } from './errors.ts'
 
 const b64url = z.string().regex(/^[A-Za-z0-9_-]+$/)
@@ -63,8 +63,14 @@ export function sendRoutes(app: FastifyInstance, deps: Deps) {
 
   app.post('/v1/send', { preHandler: auth, bodyLimit: SEND_BODY_LIMIT }, async (request) => {
     const body = sendBody.parse(request.body)
-    const account = request.account!
-    const mine = account.addresses.find((a) => a.address === body.from && a.active)
+    let account = request.account!
+    let mine = account.addresses.find((a) => a.address === body.from && a.active)
+    // An alias added a moment ago isn't in the cached account yet: ask Cloud once more before refusing
+    if (!mine) {
+      account = await deps.cloud.account(bearer(request)!, request.ip, { fresh: true })
+      request.account = account
+      mine = account.addresses.find((a) => a.address === body.from && a.active)
+    }
     if (!mine) throw new HttpError(403, 'not_your_address', 'You can only send from your own addresses.')
 
     const sent = body.copies.filter((c) => c.kind === 'sent')

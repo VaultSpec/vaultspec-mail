@@ -69,4 +69,52 @@ describe('the key directory', () => {
     expect((await t.app.inject({ url: '/v1/keys' })).statusCode).toBe(401)
     expect((await t.app.inject({ url: '/internal/recipient?address=a@b.c', headers: bearer('wrong') })).statusCode).toBe(401)
   })
+
+  it('accepts keys for an alias added a moment ago, while the account is still cached', async () => {
+    const acct = t.cloud.add('tok-fay', 'fay')
+    t.cloud.caching = true
+    try {
+      const first = await newAddressKeys('fay@vaultspecmail.com')
+      expect((await t.app.inject({ method: 'PUT', url: '/v1/addresses/fay@vaultspecmail.com/key', headers: bearer('tok-fay'), payload: first.body })).statusCode).toBe(200)
+      // Settings adds an alias on Cloud; the cached copy doesn't have it yet
+      acct.addresses.push({ id: crypto.randomUUID(), address: 'shop.fay@vaultspec.me', active: true, main: false })
+      const alias = await newAddressKeys('shop.fay@vaultspec.me')
+      const put = await t.app.inject({ method: 'PUT', url: '/v1/addresses/shop.fay@vaultspec.me/key', headers: bearer('tok-fay'), payload: alias.body })
+      expect(put.statusCode).toBe(200)
+      // Still refused for an address that isn't on the account at all
+      const other = await newAddressKeys('nobody@vaultspec.me')
+      const no = await t.app.inject({ method: 'PUT', url: '/v1/addresses/nobody@vaultspec.me/key', headers: bearer('tok-fay'), payload: other.body })
+      expect(no.json().error).toBe('not_your_address')
+    } finally { t.cloud.caching = false }
+  })
+
+  it('stops taking mail for an alias once Cloud says it is off, and takes it again after new keys', async () => {
+    const acct = t.cloud.add('tok-gil', 'gil', 2, ['vaultspecmail.com', 'vaultspec.me'])
+    const k = await newAddressKeys('gil@vaultspec.me')
+    expect((await t.app.inject({ method: 'PUT', url: '/v1/addresses/gil@vaultspec.me/key', headers: bearer('tok-gil'), payload: k.body })).statusCode).toBe(200)
+    const accepts = async () => (await t.app.inject({ url: '/internal/recipient?address=gil@vaultspec.me', headers: internal })).statusCode
+
+    // Still on at Cloud: refused, and mail keeps arriving
+    const early = await t.app.inject({ method: 'POST', url: '/v1/addresses/gil@vaultspec.me/off', headers: bearer('tok-gil') })
+    expect(early.json().error).toBe('address_on')
+    expect(await accepts()).toBe(200)
+
+    acct.addresses.find((a) => a.address === 'gil@vaultspec.me')!.active = false
+    const off = await t.app.inject({ method: 'POST', url: '/v1/addresses/gil@vaultspec.me/off', headers: bearer('tok-gil') })
+    expect(off.json()).toEqual({ ok: true, keysTurnedOff: 1 })
+    expect(await accepts()).toBe(404)
+    // The old key stays stored, so mail that already arrived still opens
+    const kept = (await t.app.inject({ url: '/v1/keys', headers: bearer('tok-gil') })).json().keys
+    expect(kept.some((x: { address: string; active: boolean }) => x.address === 'gil@vaultspec.me' && !x.active)).toBe(true)
+
+    // Someone else's address can't be turned off
+    t.cloud.add('tok-hal', 'hal')
+    expect((await t.app.inject({ method: 'POST', url: '/v1/addresses/gil@vaultspec.me/off', headers: bearer('tok-hal') })).json().error).toBe('not_your_address')
+
+    // On again at Cloud, then new keys: mail is accepted again
+    acct.addresses.find((a) => a.address === 'gil@vaultspec.me')!.active = true
+    const k2 = await newAddressKeys('gil@vaultspec.me')
+    expect((await t.app.inject({ method: 'PUT', url: '/v1/addresses/gil@vaultspec.me/key', headers: bearer('tok-gil'), payload: k2.body })).statusCode).toBe(200)
+    expect(await accepts()).toBe(200)
+  })
 })

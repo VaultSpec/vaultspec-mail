@@ -3,6 +3,7 @@ import { classify, PALETTE, type Folder, type Message, type Placement, type Rule
 import { CONTACTS } from './data'
 import { uid, useMailStore, type State } from './store'
 import { Sidebar, type View } from './ui/Sidebar'
+import { sampleAccount, Settings, type AccountOps } from './ui/Settings'
 import { List, type Filter } from './ui/List'
 import { Reader } from './ui/Reader'
 import { MoveMenu, type Always } from './ui/MoveMenu'
@@ -40,6 +41,7 @@ export default function App({ live, onSignOut }: { live?: Live; onSignOut?: () =
     return () => { clearInterval(timer); document.removeEventListener('visibilitychange', check) }
   }, [live])
   const dispatch = sync.send
+  const accountOps = useMemo<AccountOps>(() => live ?? sampleAccount(), [live])
   const [view, setView] = useState<View>({ kind: 'section', id: 'primary' })
   const [selected, setSelected] = useState<string>()
   const [filter, setFilter] = useState<Filter>('all')
@@ -212,12 +214,15 @@ export default function App({ live, onSignOut }: { live?: Live; onSignOut?: () =
   const menuMsg = menu && state.messages.find((m) => m.id === menu.id)
 
   return (
-    <div className={`shell${view.kind === 'sorting' ? ' wide' : ''}${drawer ? ' drawer' : ''}`} data-pane={pane}>
-      <Sidebar view={view} go={go} sections={state.sections} unread={unread} folderCounts={folderCounts} theme={state.theme}
-        setTheme={(theme) => dispatch({ type: 'theme', theme })} signOut={onSignOut} sample={!live} storage={storage} compose={() => { setDraft({ to: [], subject: '', body: '' }); setDrawer(false) }} />
+    <div className={`shell${view.kind === 'sorting' || view.kind === 'settings' ? ' wide' : ''}${drawer ? ' drawer' : ''}`} data-pane={pane}>
+      <Sidebar view={view} go={go} sections={state.sections} unread={unread} folderCounts={folderCounts}
+        signOut={onSignOut} sample={!live} storage={storage} compose={() => { setDraft({ to: [], subject: '', body: '' }); setDrawer(false) }} />
       {drawer && <div className="scrim" onClick={() => setDrawer(false)} />}
 
-      {view.kind === 'sorting' ? (
+      {view.kind === 'settings' ? (
+        <Settings ops={accountOps} sample={!live} tab={view.tab} setTab={(tab) => setView({ kind: 'settings', tab })}
+          theme={state.theme} setTheme={(theme) => dispatch({ type: 'theme', theme })} openDrawer={() => setDrawer(true)} notify={(text) => setToast({ text })} />
+      ) : view.kind === 'sorting' ? (
         <Sorting live={!!live} tab={view.tab} setTab={(tab) => setView({ kind: 'sorting', tab })} sections={state.sections} rules={state.rules} counts={inSection} dispatch={dispatch} openDrawer={() => setDrawer(true)} />
       ) : (
         <>

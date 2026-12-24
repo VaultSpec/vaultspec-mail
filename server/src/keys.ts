@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import type { Deps } from './app.ts'
-import { signedIn } from './auth.ts'
+import { bearer, signedIn } from './auth.ts'
 import { addressKeyMessage } from './crypto/vsm.ts'
 import { fingerprint, unb64, verify } from './crypto/vsp.ts'
 import { HttpError } from './errors.ts'
@@ -18,11 +18,17 @@ export function keyRoutes(app: FastifyInstance, deps: Deps) {
 
   // Register (or replace) the key pair of one of your addresses. The private keys arrive sealed on the device.
   app.put('/v1/addresses/:address/key', { preHandler: auth }, async (request) => {
-    const account = request.account!
+    let account = request.account!
     const { address } = z.object({ address: addressField }).parse(request.params)
     const body = z.object({ publicKeys: publicKeysField, signature: signatureField, privateKeys: envelopeField }).strict().parse(request.body)
 
-    const mine = account.addresses.find((a) => a.address === address)
+    let mine = account.addresses.find((a) => a.address === address)
+    // An alias added in Settings a moment ago isn't in the cached account yet: ask Cloud once more before refusing
+    if (!mine?.active) {
+      account = await deps.cloud.account(bearer(request)!, request.ip, { fresh: true })
+      request.account = account
+      mine = account.addresses.find((a) => a.address === address)
+    }
     if (!mine || !mine.active) throw new HttpError(403, 'not_your_address', "That address isn't one of yours.")
 
     const pub = { xwing: unb64(body.publicKeys.xwing), ed25519: unb64(body.publicKeys.ed25519), mldsa65: unb64(body.publicKeys.mldsa65) }
@@ -55,6 +61,22 @@ export function keyRoutes(app: FastifyInstance, deps: Deps) {
   })
 
   // Every key of yours, replaced ones included (older mail is wrapped to them), with the sealed private keys.
+  // An alias turned off in Settings: once Cloud confirms it is off, its keys stop being used, so mail to it is refused
+  // and it leaves the key directory. Older keys stay stored, so mail that already arrived still opens. Turning the
+  // alias on again makes new keys.
+  app.post('/v1/addresses/:address/off', { preHandler: auth }, async (request) => {
+    const { address } = z.object({ address: addressField }).parse(request.params)
+    const account = await deps.cloud.account(bearer(request)!, request.ip, { fresh: true })
+    const entry = account.addresses.find((a) => a.address === address)
+    if (!entry) throw new HttpError(403, 'not_your_address', "That address isn't one of yours.")
+    if (entry.active) throw new HttpError(409, 'address_on', 'That address is still on. Turn it off in Settings first.')
+    const { rowCount } = await deps.db.query(
+      'UPDATE address_keys SET active = false, replaced_at = now() WHERE address = $1 AND user_id = $2 AND active',
+      [address, account.id],
+    )
+    return { ok: true, keysTurnedOff: rowCount ?? 0 }
+  })
+
   app.get('/v1/keys', { preHandler: auth }, async (request) => {
     const { rows } = await deps.db.query(
       `SELECT id, address, public_keys, fingerprint, private_keys, active, created_at

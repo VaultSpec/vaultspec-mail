@@ -7,7 +7,7 @@ export interface CloudAccount { id: string; version: number; username: string | 
 /** Whose token is this? Cloud decides; Mail never sees passwords. */
 export interface CloudAccounts {
   /** clientIp: the user's address, passed on so Cloud rate-limits each user rather than this server */
-  account(token: string, clientIp?: string): Promise<CloudAccount>
+  account(token: string, clientIp?: string, opts?: { fresh?: boolean }): Promise<CloudAccount>
 }
 
 /** Restricted sessions (Authenticator) carry a scope claim; full sessions don't. Read after Cloud accepted the token. */
@@ -24,10 +24,11 @@ export class HttpCloud implements CloudAccounts {
   private cache = new Map<string, { at: number; account: CloudAccount }>()
   constructor(private baseUrl: string, private ttlMs = 30_000) {}
 
-  async account(token: string, clientIp?: string): Promise<CloudAccount> {
+  /** Cached for a short while per token; fresh asks Cloud again (an address added a moment ago, say). */
+  async account(token: string, clientIp?: string, opts: { fresh?: boolean } = {}): Promise<CloudAccount> {
     const key = createHash('sha256').update(token).digest('hex')
     const hit = this.cache.get(key)
-    if (hit && Date.now() - hit.at < this.ttlMs) return hit.account
+    if (!opts.fresh && hit && Date.now() - hit.at < this.ttlMs) return hit.account
 
     let r: Response
     try {
