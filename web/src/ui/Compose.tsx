@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { Lock, Minus, Paperclip, Send, X } from 'lucide-react'
+import { Lock, Minus, Paperclip, Send, X } from './icons'
 import { isVaultSpec, type Message, type Person } from '../sorter'
 import { ME, MY_ADDRESSES } from '../data'
 import { uid } from '../store'

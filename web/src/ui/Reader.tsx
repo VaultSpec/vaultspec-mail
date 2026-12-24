@@ -1,4 +1,4 @@
-import { Archive, ArrowLeft, Download, FileText, Inbox, Lock, ShieldAlert, Check, Undo2, MailOpen, OctagonAlert, PenLine, Reply, RotateCcw, Star, Trash2 } from 'lucide-react'
+import { Archive, ArrowLeft, Download, FileText, Inbox, Lock, ShieldAlert, Check, Undo2, MailOpen, OctagonAlert, PenLine, Reply, RotateCcw, Star, Trash2 } from './icons'
 import { isVaultSpec, type Folder, type Message, type Placement, type Section } from '../sorter'
 import { Avatar, SectionMark, when } from './bits'
 

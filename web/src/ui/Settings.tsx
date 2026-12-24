@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { AtSign, Check, Compass, Globe, KeyRound, Menu, Monitor, Moon, Plus, ShieldCheck, Sun } from 'lucide-react'
+import { AtSign, Check, Compass, Globe, KeyRound, Menu, Monitor, Moon, Plus, ShieldCheck, Sun } from './icons'
 import { DOMAINS, type Account, type Address, type Domain, type NameStatus } from '../account'
 import type { State } from '../store'
 

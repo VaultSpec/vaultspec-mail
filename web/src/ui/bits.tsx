@@ -1,5 +1,5 @@
 import { useId } from 'react'
-import { Bell, Briefcase, Car, Code, Gamepad2, GraduationCap, HeartPulse, House, Landmark, Newspaper, Plane, Receipt, ShoppingBag, Star, Tag, User, Users, Utensils, type LucideIcon } from 'lucide-react'
+import { Bell, Briefcase, Car, Code, Gamepad2, GraduationCap, HeartPulse, House, Landmark, Newspaper, Plane, Receipt, ShoppingBag, Star, Tag, User, Users, Utensils, type LucideIcon } from './icons'
 import { iconOf, PALETTE, type Section } from '../sorter'
 
 const BARS: [number, number, number][] = [
@@ -43,7 +43,7 @@ const INK = new Map(PALETTE.map((c, i) => [c.toLowerCase(), `var(--s-${i})`]))
 export const ink = (color?: string) => (color && INK.get(color.toLowerCase())) || color || 'var(--faint)'
 export const PALETTE_NAMES = ['Ink', 'Blue', 'Green', 'Teal', 'Amber', 'Rose', 'Olive', 'Rust', 'Violet', 'Ochre', 'Plum']
 
-/** Lucide components for SECTION_ICONS (sorter.ts), by name. */
+/** Icon components for SECTION_ICONS (sorter.ts), by name. */
 export const SECTION_ICON: Record<string, LucideIcon> = {
   user: User, briefcase: Briefcase, receipt: Receipt, bell: Bell, newspaper: Newspaper, users: Users, tag: Tag, plane: Plane, house: House,
   landmark: Landmark, 'shopping-bag': ShoppingBag, 'graduation-cap': GraduationCap, 'heart-pulse': HeartPulse, code: Code, car: Car,

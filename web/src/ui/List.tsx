@@ -1,4 +1,4 @@
-import { Menu, Paperclip, PenLine, Search, Star } from 'lucide-react'
+import { Menu, Paperclip, PenLine, Search, Star } from './icons'
 import type { Message, Placement, Section } from '../sorter'
 import { SectionMark, when } from './bits'
 
