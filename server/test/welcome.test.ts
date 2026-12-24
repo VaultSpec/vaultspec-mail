@@ -37,7 +37,8 @@ describe('welcome in the first inbox', () => {
       { id: '1', address: 'x@vaultspec.me', active: true, main: false },
       { id: '2', address: 'x@vaultspecmail.com', active: true, main: true },
     ] }, 'x@vaultspecmail.com')
-    expect(m.text).toContain('x@vaultspecmail.com and x@vaultspec.me')
+    expect(m.text).toContain('These addresses are yours now:\n\n  x@vaultspecmail.com\n  x@vaultspec.me')
+    expect(m.html).toContain('x@vaultspecmail.com<br>x@vaultspec.me')
     expect(m.html).toContain('Hi a&lt;b,')
     expect(m.html).toContain('https://vaultspec.me/email/vaultspec-logo.png')
   })
