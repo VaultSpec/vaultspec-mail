@@ -1,4 +1,4 @@
-import { Archive, FileText, LogOut, OctagonAlert, PenLine, Send, Settings as Gear, SlidersHorizontal, Star, Trash2 } from 'lucide-react'
+import { Archive, FileText, LogOut, OctagonAlert, PenLine, Send, Settings as Gear, SlidersHorizontal, Star, Trash2 } from './icons'
 import type { Folder, Section } from '../sorter'
 import type { Storage } from '../live/session'
 import { ME } from '../data'

@@ -67,7 +67,7 @@ export interface Placement { sectionId: string; reason: string; ruleId?: string 
 
 export const PALETTE = ['var(--text)', '#4f7bff', '#34d399', '#22d3ee', '#ffb020', '#ff3d86', '#a3e635', '#ff6a45', '#c084fc', '#ffd23f', '#f472b6']
 
-/** Icons a section can have (Lucide names). The first six are the built-in sections' own. */
+/** Icons a section can have (stored names, kept from the old Lucide set; drawn with Phosphor). The first six are the built-in sections' own. */
 export const SECTION_ICONS = ['user', 'briefcase', 'receipt', 'bell', 'newspaper', 'users', 'tag', 'plane', 'house', 'landmark', 'shopping-bag',
   'graduation-cap', 'heart-pulse', 'code', 'car', 'gamepad-2', 'utensils', 'star'] as const
 

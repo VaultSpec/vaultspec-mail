@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, X } from './icons'
 
 /**
  * A short guided look around the mailbox: each stop lifts a real part of the app out of a dimmed page and says what

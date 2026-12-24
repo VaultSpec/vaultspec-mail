@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowDown, ArrowRight, ArrowUp, Eye, EyeOff, Info, Menu, Pencil, Plus, RotateCcw, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowRight, ArrowUp, Eye, EyeOff, Info, Menu, Pencil, Plus, RotateCcw, Trash2 } from './icons'
 import { iconOf, PALETTE, ruleText, SECTION_ICONS, type Rule, type RuleKind, type Section } from '../sorter'
 import type { Action } from '../store'
 import { uid } from '../store'

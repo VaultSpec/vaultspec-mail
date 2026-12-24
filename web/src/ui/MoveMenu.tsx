@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { Check, Plus } from 'lucide-react'
+import { Check, Plus } from './icons'
 import { domainOf, type Message, type Section } from '../sorter'
 import { SectionMark } from './bits'
 
