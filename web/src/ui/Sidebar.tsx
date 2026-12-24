@@ -1,11 +1,11 @@
-import { Archive, FileText, LogOut, Monitor, Moon, OctagonAlert, PenLine, Send, SlidersHorizontal, Star, Sun, Trash2 } from 'lucide-react'
+import { Archive, FileText, LogOut, OctagonAlert, PenLine, Send, Settings as Gear, SlidersHorizontal, Star, Trash2 } from 'lucide-react'
 import type { Folder, Section } from '../sorter'
-import type { State } from '../store'
 import type { Storage } from '../live/session'
 import { ME } from '../data'
 import { Avatar, SectionMark, Logo } from './bits'
+import type { SettingsTab } from './Settings'
 
-export type View = { kind: 'section'; id: string } | { kind: 'folder'; id: Folder | 'starred' } | { kind: 'sorting'; tab: 'sections' | 'rules' }
+export type View = { kind: 'section'; id: string } | { kind: 'folder'; id: Folder | 'starred' } | { kind: 'sorting'; tab: 'sections' | 'rules' } | { kind: 'settings'; tab: SettingsTab }
 
 const FOLDERS: { id: Folder | 'starred'; name: string; icon: typeof Archive }[] = [
   { id: 'starred', name: 'Starred', icon: Star },
@@ -16,7 +16,7 @@ const FOLDERS: { id: Folder | 'starred'; name: string; icon: typeof Archive }[] 
   { id: 'trash', name: 'Trash', icon: Trash2 },
 ]
 
-export function Sidebar({ view, go, sections, unread, folderCounts, theme, setTheme, compose, signOut, sample, storage }: {
+export function Sidebar({ view, go, sections, unread, folderCounts, compose, signOut, sample, storage }: {
   /** The sample mailbox: made-up people, nothing sent */
   sample?: boolean
   /** Shared with Drive; only for a real mailbox */
@@ -28,8 +28,6 @@ export function Sidebar({ view, go, sections, unread, folderCounts, theme, setTh
   sections: Section[]
   unread: Record<string, number>
   folderCounts: Record<string, number>
-  theme: State['theme']
-  setTheme: (t: State['theme']) => void
   compose: () => void
 }) {
   const here = (v: View) => (JSON.stringify(v) === JSON.stringify(view) ? 'page' : undefined)
@@ -58,19 +56,14 @@ export function Sidebar({ view, go, sections, unread, folderCounts, theme, setTh
         <button className="nav" aria-current={view.kind === 'sorting' ? 'page' : undefined} onClick={() => go({ kind: 'sorting', tab: 'rules' })}>
           <SlidersHorizontal size={16} strokeWidth={1.8} />Sorting rules
         </button>
+        <button className="nav" aria-current={view.kind === 'settings' ? 'page' : undefined} onClick={() => go({ kind: 'settings', tab: 'account' })}>
+          <Gear size={16} strokeWidth={1.8} />Settings
+        </button>
         {storage && <StorageCard s={storage} />}
         <div className="addr">
           <Avatar name={ME.name} email={ME.email} />
           <div className="grow"><b className="truncate">{ME.name}</b><span className="muted truncate" style={{ display: 'block' }}>{ME.email}</span></div>
           {signOut && <button className="icon-btn" onClick={signOut} aria-label="Sign out" title="Sign out"><LogOut size={15} /></button>}
-        </div>
-        <div className="appearance">
-          <span>Appearance</span>
-          <div className="seg" role="group" aria-label="Appearance">
-            {([['system', Monitor, 'Match system'], ['light', Sun, 'Light'], ['dark', Moon, 'Dark']] as const).map(([t, Icon, label]) => (
-              <button key={t} aria-pressed={theme === t} aria-label={label} title={label} onClick={() => setTheme(t)}><Icon size={13} /></button>
-            ))}
-          </div>
         </div>
         <p className="proto">{sample ? 'Sample mail with made-up people. Nothing is sent.' : 'Encrypted for your keys when it arrives. Opened only on this device.'}</p>
       </div>

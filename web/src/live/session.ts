@@ -1,11 +1,12 @@
 // A signed-in mailbox on this device: the account's Mail key, the address keys it opens, and everything that is
 // encrypted or decrypted here. The server only ever sees ciphertext.
-import type { Account, Session, SignedIn } from '../account'
+import { AccountError, type Account, type Address, type Domain, type Session, type SignedIn } from '../account'
 import { AAD, addressKeyMessage, buildMime, decryptBody, decryptSummary, newMessageId, outgoingSummary, sealCopy, unwrapMessageKey, type Outgoing, type Summary, type WrappedMessageKey } from '../crypto/vsm'
 import { b64, decryptJSON, encryptJSON, keysFromJSON, keysToJSON, publicKeysOf, random, sign, unb64, verify, type Envelope, type KeysJSON, type PrivateKeys } from '../crypto/vsp'
 import type { Folder, Message, Person, Rule, Section } from '../sorter'
 import { accounts, MailApi } from './api'
 import { readMime } from './mime'
+import { setIdentity } from '../data'
 
 const STORE = 'vaultspec-mail-session'
 
@@ -35,6 +36,9 @@ export interface Compose {
   inReplyTo?: string | null; references?: string[]; files?: File[]
 }
 const person = (p: { name: string; address: string }): Person => ({ name: p.name || p.address, email: p.address })
+
+/** Keeps the name and addresses the app shows in step with the account. */
+function setIdentityFrom(live: Live) { setIdentity(live.account.username ?? live.addresses[0] ?? '', live.addresses) }
 
 export const stateOf = (m: Message): MessageState => ({ read: !m.unread, starred: m.starred, folder: m.folder, section: m.sectionOverride ?? null })
 
@@ -93,6 +97,71 @@ export class Live {
 
   private save() {
     sessionStorage.setItem(STORE, JSON.stringify({ session: this.session, account: this.account, mailKey: b64(this.mailKey) }))
+  }
+
+  // ----- account settings (Settings page). Cloud calls with this session, renewed once if it expired.
+
+  private async cloud<T>(call: (s: Session) => Promise<T>): Promise<T> {
+    try {
+      return await call(this.session)
+    } catch (e) {
+      if (!(e instanceof AccountError) || e.status !== 401 || e.code === 'login_failed') throw e
+      this.session = await accounts.refresh(this.session)
+      this.save()
+      return call(this.session)
+    }
+  }
+
+  /** The whole account as Cloud has it now (addresses, recovery email, two-step state). */
+  async accountNow(): Promise<Account> {
+    const a = await this.cloud((s) => accounts.getAccount(s))
+    this.setAddresses(a.addresses)
+    return a
+  }
+
+  /** New address list from Cloud: keep it, and make keys for any new active address so its mail is accepted. */
+  private async setAddresses(addresses: Address[]) {
+    this.account = { ...this.account, addresses }
+    setIdentityFrom(this)
+    this.save()
+    // The address is on the account either way; if its keys can't be made right now, try once more shortly
+    try { await this.ensureAddressKeys() } catch { setTimeout(() => { this.ensureAddressKeys().catch(() => {}) }, 35_000) }
+    await this.retireOffAddresses()
+  }
+
+  /** Addresses off on Cloud whose keys still take mail here (a turn-off that didn't reach the Mail server): stop them. */
+  private async retireOffAddresses() {
+    const off = new Set(this.account.addresses.filter((a) => !a.active).map((a) => a.address))
+    const stale = new Set([...this.keys.values()].filter((k) => k.active && off.has(k.address)).map((k) => k.address))
+    for (const address of stale) {
+      try {
+        await this.api.json('POST', `/v1/addresses/${encodeURIComponent(address)}/off`)
+        for (const k of this.keys.values()) if (k.address === address) k.active = false
+      } catch { /* tried again next time Settings opens */ }
+    }
+  }
+
+  async addAddress(name: string, domain: Domain) { await this.setAddresses(await this.cloud((s) => accounts.addAddress(s, name, domain))); return this.account.addresses }
+  async setMainAddress(id: string) { await this.setAddresses(await this.cloud((s) => accounts.setMainAddress(s, id))); return this.account.addresses }
+  async turnOffAddress(id: string) {
+    // setAddresses then tells the Mail server to stop taking mail for it; its old keys stay, so mail already here opens
+    await this.setAddresses(await this.cloud((s) => accounts.turnOffAddress(s, id)))
+    return this.account.addresses
+  }
+  checkName(name: string) { return accounts.checkName(name) }
+
+  /** Signs every other device out; this one gets a new session. */
+  async changePassword(current: string, next: string) {
+    const account = await this.cloud((s) => accounts.getAccount(s))
+    this.session = await accounts.changePassword({ session: this.session, account }, current, next)
+    this.save()
+  }
+  setRecoveryEmail(password: string, email: string) { return this.cloud((s) => accounts.setRecoveryEmail(s, password, email)) }
+  verifyRecoveryEmail(code: string) { return this.cloud((s) => accounts.verifyRecoveryEmail(s, code)) }
+  async deleteAccount(password: string) {
+    await this.cloud((s) => accounts.deleteAccount(s, password))
+    sessionStorage.removeItem(STORE)
+    this.mailKey.fill(0)
   }
 
   async signOut() {
