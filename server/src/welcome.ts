@@ -6,44 +6,53 @@ import { deliver } from './deliver.ts'
 import { SYSTEM_FROM } from './system.ts'
 
 const BRAND = {
-  ember: '#ff5a36', accent: '#d83a16', ink: '#17181c', muted: '#6b6f7a', paper: '#faf6f3',
+  ink: '#16213a', body: '#34405a', muted: '#56607a', paper: '#fbfbf8', tint: '#f1f3f7', line: '#e1e5ec',
   logo: 'https://vaultspec.me/email/vaultspec-logo.png',
-  font: "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif",
+  font: "'Public Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif",
+  serif: "'Source Serif 4',Georgia,'Times New Roman',serif",
 }
 
 const escape = (t: string) => t.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
 
-/** The welcome, in the same design as VaultSpec's other emails (Cloud's mail.ts): logo top left, Ember orange. */
+/**
+ * The welcome, laid out like VaultSpec's other emails (Cloud's mail.ts): a letter on paper, logo and name at the top
+ * left over a hairline, a serif greeting, navy ink. The new addresses sit on their own lines, on a grey tint.
+ */
 export function welcomeMessage(account: Pick<CloudAccount, 'username' | 'addresses'>, to: string) {
   const name = account.username ?? to.split('@')[0]
   const addresses = account.addresses.filter((a) => a.active).sort((a, b) => Number(b.main) - Number(a.main)).map((a) => a.address)
-  const yours = addresses.length > 1 ? `${addresses.slice(0, -1).join(', ')} and ${addresses.at(-1)}` : addresses[0] ?? to
-  const paragraphs = [
-    `Thank you for choosing VaultSpec. We're really glad you're here.`,
-    `This inbox is yours now: ${yours}. Everything that arrives here is encrypted before it's stored, and only your devices hold the keys to open it. Not even we can read your mail.`,
+  const yours = addresses.length ? addresses : [to]
+  const before = [`Thank you for choosing VaultSpec. We're really glad you're here.`,
+    yours.length > 1 ? 'These addresses are yours now:' : 'This address is yours now:']
+  const after = [
+    `Everything that arrives here is encrypted before it's stored, and only your devices hold the keys to open it. Not even we can read your mail.`,
     `The same account signs you in to VaultSpec Pass, Authenticator and Drive, with one password and one recovery key. Keep that recovery key somewhere safe: it's the only way back in if you ever forget your password.`,
     `If you haven't yet, turning on two-step sign-in in Settings is a good next step. And when you're ready, let the people you write to know about your new address.`,
     `If anything isn't working the way you'd expect, write to support@vaultspec.me and a real person will get back to you.`,
   ]
   const subject = `Welcome to VaultSpec, ${name}`
-  const text = `Hi ${name},\n\n${paragraphs.join('\n\n')}\n\nThanks again for being here.\nThe VaultSpec team`
+  const text = `Hi ${name},\n\n${before.join('\n\n')}\n\n${yours.map((a) => `  ${a}`).join('\n')}\n\n${after.join('\n\n')}\n\nThanks again for being here.\nThe VaultSpec team`
   const b = BRAND
   const p = (t: string) => `<p style="margin:0 0 16px">${escape(t)}</p>`
-  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(subject)}</title></head>
-<body style="margin:0;padding:0;background:${b.paper}">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${b.paper}"><tr><td align="center" style="padding:32px 16px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:480px;background:#ffffff;border-radius:20px;overflow:hidden;font-family:${b.font};color:${b.ink}">
-<tr><td style="height:4px;line-height:4px;font-size:0;background:${b.ember};background-image:linear-gradient(90deg,#ff5a36,#ff2e7e)">&nbsp;</td></tr>
-<tr><td style="padding:24px 32px 0"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
-<td style="vertical-align:middle"><img src="${b.logo}" width="32" height="32" alt="" style="display:block;border:0;border-radius:8px"></td>
-<td style="vertical-align:middle;padding-left:10px;font-size:17px;font-weight:700;letter-spacing:-0.2px">VaultSpec</td>
+  const list = `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 20px;background:${b.tint};border:1px solid ${b.line};border-radius:6px"><tr><td style="padding:12px 18px;font-size:16px;line-height:26px;font-weight:600;color:${b.ink}">${yours.map(escape).join('<br>')}</td></tr></table>`
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>${escape(subject)}</title></head>
+<body style="margin:0;padding:0;background:${b.paper};-webkit-text-size-adjust:100%">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${b.paper}"><tr><td align="center" style="padding:32px 20px 40px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px;font-family:${b.font};color:${b.body}">
+<tr><td style="padding:0 0 18px;border-bottom:1px solid ${b.line}"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+<td style="vertical-align:middle"><img src="${b.logo}" width="28" height="28" alt="" style="display:block;border:0;border-radius:6px"></td>
+<td style="vertical-align:middle;padding-left:10px;font-size:16px;font-weight:700;letter-spacing:-0.1px;color:${b.ink}">VaultSpec</td>
 </tr></table></td></tr>
-<tr><td style="padding:28px 32px 32px;font-size:15px;line-height:23px">
-<h1 style="font-size:22px;line-height:28px;font-weight:700;margin:0 0 16px">Hi ${escape(name)},</h1>
-${paragraphs.map(p).join('\n')}
-<p style="margin:24px 0 0">Thanks again for being here.<br><span style="color:${b.accent};font-weight:600">The VaultSpec team</span></p>
-</td></tr></table>
-<p style="font-family:${b.font};font-size:12px;line-height:18px;color:${b.muted};margin:16px 0 0">VaultSpec · <a href="https://vaultspec.me" style="color:${b.muted}">vaultspec.me</a></p>
+<tr><td style="padding:30px 0 8px;font-size:16px;line-height:26px;color:${b.body}">
+<h1 style="font-family:${b.serif};font-size:26px;line-height:32px;font-weight:600;letter-spacing:-0.2px;margin:0 0 16px;color:${b.ink}">Hi ${escape(name)},</h1>
+${before.map(p).join('\n')}
+${list}
+${after.map(p).join('\n')}
+<p style="margin:24px 0 16px">Thanks again for being here.<br><span style="color:${b.ink};font-weight:600">The VaultSpec team</span></p>
+</td></tr>
+<tr><td style="padding:24px 0 0;border-top:1px solid ${b.line};font-size:12px;line-height:18px;color:${b.muted}">VaultSpec · <a href="https://vaultspec.me" style="color:${b.muted}">vaultspec.me</a></td></tr>
+</table>
 </td></tr></table></body></html>`
   return { subject, text, html }
 }
