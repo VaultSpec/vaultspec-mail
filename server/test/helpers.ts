@@ -26,8 +26,13 @@ export const testConfig = loadConfig({
 /** A stand-in for Cloud: tokens map to accounts. */
 export class FakeCloud implements CloudAccounts {
   accounts = new Map<string, CloudAccount>()
-  async account(token: string) {
+  /** Like HttpCloud's short cache: a copy kept per token, returned until a fresh read. Off unless a test turns it on. */
+  caching = false
+  private copies = new Map<string, CloudAccount>()
+  async account(token: string, _ip?: string, opts: { fresh?: boolean } = {}) {
+    if (this.caching && !opts.fresh && this.copies.has(token)) return this.copies.get(token)!
     const a = this.accounts.get(token)
+    if (a && this.caching) this.copies.set(token, structuredClone(a))
     if (!a) throw new HttpError(401, 'unauthorized', 'Sign in again.')
     return a
   }
