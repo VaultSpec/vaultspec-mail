@@ -65,7 +65,7 @@ export function Sidebar({ view, go, sections, unread, folderCounts, compose, sig
           <div className="grow"><b className="truncate">{ME.name}</b><span className="muted truncate" style={{ display: 'block' }}>{ME.email}</span></div>
           {signOut && <button className="icon-btn" onClick={signOut} aria-label="Sign out" title="Sign out"><LogOut size={15} /></button>}
         </div>
-        <p className="proto">{sample ? 'Sample mail with made-up people. Nothing is sent.' : 'Encrypted for your keys when it arrives. Opened only on this device.'}</p>
+        {sample && <p className="proto">Sample mail with made-up people. Nothing is sent.</p>}
       </div>
     </nav>
   )
