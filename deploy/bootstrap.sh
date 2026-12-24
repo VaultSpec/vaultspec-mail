@@ -23,6 +23,8 @@ umask 077
   echo "INTERNAL_TOKEN=$(param INTERNAL_TOKEN)"
   echo "S3_BUCKET=$(param S3_BUCKET)"
   printf 'DKIM_PRIVATE_KEY="%s"\n' "$(param DKIM_PRIVATE_KEY)"
+  # Optional: the Mail address that gets postmaster@, abuse@, dmarc@ and tls-reports@ (unset: they're refused)
+  echo "ROLE_MAILBOX=$(param ROLE_MAILBOX 2>/dev/null || true)"
 } > /opt/vaultspec-mail/.env
 
 cd deploy

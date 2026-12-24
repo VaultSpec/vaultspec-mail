@@ -45,6 +45,7 @@ services:
       OUTBOUND_SMTP_HOST: haraka
       OUTBOUND_SMTP_PORT: "587"
       SENDS_PER_DAY: "100"          # low while the IP warms up
+      ROLE_MAILBOX: "${ROLE_MAILBOX:-}"   # gets postmaster@, abuse@, dmarc@ and tls-reports@ (SSM /vaultspec-mail/ROLE_MAILBOX)
       PORT: "8097"
     networks:
       # Fixed address: the only one Haraka lets relay (never the network's gateway, which is how published ports

@@ -4,6 +4,7 @@ import { encryptBody, encryptSummary, wrapMessageKey } from './crypto/vsm.ts'
 import type { Summary, WrappedMessageKey } from './crypto/vsm.ts'
 import { random, unb64 } from './crypto/vsp.ts'
 import { summarize } from './summary.ts'
+import { mailboxFor } from './roles.ts'
 
 export interface Inbound {
   recipients: string[]
@@ -19,7 +20,8 @@ export interface Inbound {
  * Returns the stored message ids; recipients with no active key (removed since RCPT) are skipped.
  */
 export async function deliver(deps: Deps, inbound: Inbound): Promise<string[]> {
-  const addresses = [...new Set(inbound.recipients.map((r) => r.trim().toLowerCase()))]
+  // Role addresses (postmaster@ and the rest) land in ROLE_MAILBOX; the message's own To still says what it was sent to
+  const addresses = [...new Set(inbound.recipients.map((r) => mailboxFor(r, deps.config)))]
   const { rows } = await deps.db.query(
     'SELECT id, user_id, address, public_keys FROM address_keys WHERE address = ANY($1) AND active',
     [addresses],
