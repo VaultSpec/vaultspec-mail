@@ -23,7 +23,7 @@ export function welcomeMessage(account: Pick<CloudAccount, 'username' | 'address
     `This inbox is yours now: ${yours}. Everything that arrives here is encrypted before it's stored, and only your devices hold the keys to open it. Not even we can read your mail.`,
     `The same account signs you in to VaultSpec Pass, Authenticator and Drive, with one password and one recovery key. Keep that recovery key somewhere safe: it's the only way back in if you ever forget your password.`,
     `If you haven't yet, turning on two-step sign-in in Settings is a good next step. And when you're ready, let the people you write to know about your new address.`,
-    `If anything isn't working the way you'd expect, write to support@vaultspec.in and a real person will get back to you.`,
+    `If anything isn't working the way you'd expect, write to support@vaultspec.me and a real person will get back to you.`,
   ]
   const subject = `Welcome to VaultSpec, ${name}`
   const text = `Hi ${name},\n\n${paragraphs.join('\n\n')}\n\nThanks again for being here.\nThe VaultSpec team`
