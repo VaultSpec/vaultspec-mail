@@ -1,10 +1,14 @@
-import { Menu, Paperclip, Search, Star } from 'lucide-react'
+import { Menu, Paperclip, PenLine, Search, Star } from 'lucide-react'
 import type { Message, Placement, Section } from '../sorter'
-import { Avatar, SectionMark, when } from './bits'
+import { SectionMark, when } from './bits'
 
 export type Filter = 'all' | 'unread' | 'files'
 
-export function List({ title, description, section, messages, placements, sectionsById, showSection, selected, open, filter, setFilter, query, setQuery, searchRef, empty, openDrawer }: {
+export function List({ title, description, section, messages, placements, sectionsById, showSection, selected, open, filter, setFilter, query, setQuery, searchRef, empty, openDrawer, compose, sample }: {
+  /** New message, shown here on phones where the side bar is a drawer */
+  compose: () => void
+  /** The sample mailbox: its people and messages are made up */
+  sample?: boolean
   title: string
   description: string
   section?: Section
@@ -29,6 +33,8 @@ export function List({ title, description, section, messages, placements, sectio
           <button className="icon-btn drawer-btn" aria-label="Open mailboxes" onClick={openDrawer}><Menu size={18} /></button>
           {section && <SectionMark section={section} large />}
           <h1>{title}</h1>
+          {sample && <span className="sample-tag">Sample mail</span>}
+          <button className="btn btn-primary btn-sm compose-btn" onClick={compose}><PenLine size={14} />New</button>
         </div>
         <p className="list-desc">{description}</p>
         <div className="search">
@@ -54,16 +60,13 @@ export function List({ title, description, section, messages, placements, sectio
           const person = m.folder === 'sent' || m.folder === 'drafts' ? m.to[0] || m.from : m.from
           return (
             <button key={m.id} role="option" aria-selected={selected === m.id} className={`row${m.unread ? ' unread' : ''}`} onClick={() => open(m.id)}>
-              {m.unread && <span className="unread-dot" aria-label="Unread" />}
-              <Avatar name={person.name} email={person.email} />
-              <span style={{ minWidth: 0 }}>
+              <span style={{ display: 'block', minWidth: 0 }}>
                 <span className="top">
-                  <span className="who truncate">{m.folder === 'sent' ? `To ${person.name}` : m.folder === 'drafts' ? <><span style={{ color: 'var(--accent-text)' }}>Draft</span> · {person.name}</> : person.name}</span>
+                  <span className="who truncate">{m.folder === 'sent' ? `To ${person.name}` : m.folder === 'drafts' ? <><span style={{ color: 'var(--seal)' }}>Draft</span> · {person.name}</> : person.name}</span>
                   {m.starred && <Star size={13} fill="var(--favorite)" color="var(--favorite)" aria-label="Starred" />}
-                  <span className="when">{when(m.date)}</span>
+                  <span className="when">{m.unread && <span className="unread-dot" role="img" aria-label="Unread" />}{when(m.date)}</span>
                 </span>
-                <span className="subj truncate" style={{ display: 'block' }}>{m.subject}</span>
-                <span className="prev truncate" style={{ display: 'block' }}>{m.body.join(' ')}</span>
+                <span className="line2 truncate"><span className="subj">{m.subject}</span><span className="prev"> — {m.body.join(' ')}</span></span>
                 {(showSection && sec) || m.attachments?.length ? (
                   <span className="meta">
                     {showSection && sec && <span className="tag"><SectionMark section={sec} />{sec.name}</span>}

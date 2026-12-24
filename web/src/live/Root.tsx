@@ -21,6 +21,8 @@ export function Root() {
   useEffect(() => {
     // “Create your address” from the product page wins over a sample mailbox left open in this tab
     if (location.hash === '#signup') sessionStorage.removeItem(SAMPLE)
+    // #sample opens the sample mailbox, like “Try it with sample mail” on the sign-in page
+    if (location.hash === '#sample') { sessionStorage.setItem(SAMPLE, '1'); history.replaceState(null, '', location.pathname) }
     Live.resume().then((live) => setMode(live ? enter(live) : sessionStorage.getItem(SAMPLE) ? { kind: 'sample' } : { kind: location.hash === '#signup' ? 'signup' : 'signin' }))
   }, [])
 

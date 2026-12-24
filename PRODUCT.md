@@ -37,7 +37,7 @@ Post-quantum encryption (X-Wing, AES-256-GCM, Ed25519 and ML-DSA-65) with keys o
 ## Brand Commitments
 
 - Name: VaultSpec Mail, part of the VaultSpec family (Pass, Authenticator).
-- The Mail icon: the VaultSpec twelve-bar mark with an envelope cut out, on a violet gradient (#5B6CFF to #A24DFF). The Mail app's colours come from this logo, on the web and on Android (user, 23 Dec 2026: "modern, cool design matching the logo design colors also update web design as well with it").
+- The Mail icon: the VaultSpec twelve-bar mark with an envelope cut out. Since the 24 Dec 2026 redesign ("Security envelope", calm and dense; the user: "need to change the logo color as well") it sits on solid wax-seal red #A3242B, replacing the old violet gradient. The app's paper, navy ink and wax red apply on the web and, next, on Android.
 - Don't call paid VaultSpec products free in new copy.
 
 ## Evidence on Hand

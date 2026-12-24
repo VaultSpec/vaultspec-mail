@@ -1,4 +1,4 @@
-import { Archive, ArrowLeft, Download, FileText, Inbox, Lock, ShieldAlert, Undo2, MailOpen, OctagonAlert, PenLine, Reply, RotateCcw, Star, Trash2 } from 'lucide-react'
+import { Archive, ArrowLeft, Download, FileText, Inbox, Lock, ShieldAlert, Check, Undo2, MailOpen, OctagonAlert, PenLine, Reply, RotateCcw, Star, Trash2 } from 'lucide-react'
 import { isVaultSpec, type Folder, type Message, type Placement, type Section } from '../sorter'
 import { Avatar, SectionMark, when } from './bits'
 
@@ -38,11 +38,15 @@ export function Reader({ message, placement, section, onMoveMenu, onFolder, onSt
   const m = message
   const outgoing = m.folder === 'sent' || m.folder === 'drafts'
   const e2e = outgoing ? m.to.every((t) => isVaultSpec(t.email)) : m.e2e
-  const lock = e2e
-    ? { cls: 'e2e', text: 'End-to-end encrypted with post-quantum keys' }
-    : outgoing
-      ? { cls: 'arrival', text: 'Sent over TLS to an address outside VaultSpec. Your copy is encrypted.' }
-      : { cls: 'arrival', text: 'Encrypted on arrival with your post-quantum key' }
+  // The envelope's address window: whose keys this copy is sealed for, then how it was sealed
+  const sealedFor = outgoing ? m.from.email : (m.to[0]?.email || m.from.email)
+  const lock = outgoing
+    ? e2e
+      ? { cls: 'e2e', text: <>Sealed for <b>{m.to.map((t) => t.email).join(', ')}</b> · end-to-end, post-quantum keys</> }
+      : { cls: 'arrival', text: <>Your copy sealed for <b>{sealedFor}</b> · sent over TLS to an address outside VaultSpec</> }
+    : e2e
+      ? { cls: 'e2e', text: <>Sealed for <b>{sealedFor}</b> · end-to-end, post-quantum keys · opened on this device</> }
+      : { cls: 'arrival', text: <>Sealed for <b>{sealedFor}</b> when it arrived · post-quantum key · opened on this device</> }
 
   const moveBtn = (label: string) => (
     <button className="pill" aria-haspopup="menu" onClick={(e) => onMoveMenu(e.currentTarget.getBoundingClientRect())}>
@@ -52,11 +56,15 @@ export function Reader({ message, placement, section, onMoveMenu, onFolder, onSt
 
   return (
     <main className="reader" aria-label="Message">
+      <div key={m.id} className={`env ${lock.cls}`} role="note">
+        <span className="seal-mark" aria-hidden="true">{e2e ? <Lock size={11} strokeWidth={2.6} /> : <Check size={11} strokeWidth={2.6} />}</span>
+        <span>{lock.text}</span>
+      </div>
       <div className="reader-in">
         <div className="actions" role="toolbar" aria-label="Message actions">
           <button className="icon-btn back" aria-label="Back to list" onClick={onBack}><ArrowLeft size={18} /></button>
           {m.folder === 'inbox' && <>
-            <button className="pill" onClick={onReply}><Reply size={15} /><span className="lbl">Reply</span></button>
+            <button className="pill primary" onClick={onReply}><Reply size={15} /><span className="lbl">Reply</span></button>
             <button className="pill" onClick={() => onFolder('archive')}><Archive size={15} /><span className="lbl">Archive</span></button>
             {moveBtn('Move to section')}
             <button className="pill" onClick={() => onFolder('spam')}><OctagonAlert size={15} /><span className="lbl">Spam</span></button>
@@ -90,7 +98,6 @@ export function Reader({ message, placement, section, onMoveMenu, onFolder, onSt
           <div className="grow">
             <div><b>{m.from.name}</b> <span className="addr-line">{m.from.email}</span></div>
             <div className="to">To {m.to.map((t) => t.name).join(', ')} · {when(m.date, true)}</div>
-            <div className={`lockline ${lock.cls}`}><Lock size={12} strokeWidth={2.2} />{lock.text}</div>
           </div>
         </div>
 
