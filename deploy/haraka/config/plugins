@@ -1,5 +1,7 @@
 # relay first: the Mail API's network may send out; everyone else only delivers to our mailboxes
 relay
+# outgoing mail goes through our relay server (RELAY_HOST), since this host blocks port 25 going out
+vaultspec_relay
 rspamd
 vaultspec_rcpt
 vaultspec_queue
