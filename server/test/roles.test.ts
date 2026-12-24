@@ -10,8 +10,8 @@ const raw = (to: string) => Buffer.from([
 ].join('\r\n')).toString('base64')
 
 describe('which addresses are role addresses', () => {
-  it('knows the four roles on both domains, as usernames are compared', () => {
-    for (const a of ['postmaster@vaultspecmail.com', 'Abuse@VaultSpec.me', 'dmarc@vaultspecmail.com', 'tls-reports@vaultspec.me',
+  it('knows the five roles on both domains, as usernames are compared', () => {
+    for (const a of ['postmaster@vaultspecmail.com', 'Abuse@VaultSpec.me', 'dmarc@vaultspecmail.com', 'tls-reports@vaultspec.me', 'Support@VaultSpec.me',
       'tls.reports@vaultspecmail.com', 'post_master+bounce@vaultspec.me']) expect(roleOf(a)).not.toBeNull()
     for (const a of ['postmaster@example.com', 'postmasters@vaultspecmail.com', 'alice@vaultspecmail.com', 'admin@vaultspec.me']) expect(roleOf(a)).toBeNull()
     expect(mailboxFor('Abuse@VaultSpec.me', { ROLE_MAILBOX: 'ops@vaultspecmail.com' })).toBe('ops@vaultspecmail.com')
@@ -30,7 +30,7 @@ describe('with ROLE_MAILBOX set', () => {
     const k = await newAddressKeys('ops@vaultspecmail.com')
     expect((await t.app.inject({ method: 'PUT', url: '/v1/addresses/ops@vaultspecmail.com/key', headers: bearer('tok-ops'), payload: k.body })).statusCode).toBe(200)
 
-    for (const a of ['postmaster@vaultspecmail.com', 'abuse@vaultspec.me', 'dmarc@vaultspecmail.com', 'tls-reports@vaultspec.me']) {
+    for (const a of ['postmaster@vaultspecmail.com', 'abuse@vaultspec.me', 'dmarc@vaultspecmail.com', 'tls-reports@vaultspec.me', 'support@vaultspec.me']) {
       expect((await t.app.inject({ url: `/internal/recipient?address=${encodeURIComponent(a)}`, headers: internal })).statusCode).toBe(200)
     }
     expect((await t.app.inject({ url: '/internal/recipient?address=nobody@vaultspecmail.com', headers: internal })).statusCode).toBe(404)
