@@ -25,6 +25,8 @@ umask 077
   printf 'DKIM_PRIVATE_KEY="%s"\n' "$(param DKIM_PRIVATE_KEY)"
   # Optional: the Mail address that gets postmaster@, abuse@, dmarc@ and tls-reports@ (unset: they're refused)
   echo "ROLE_MAILBOX=$(param ROLE_MAILBOX 2>/dev/null || true)"
+  # Optional: VaultSpec Cloud's token for its notices (account invites); the same value is set on Cloud
+  echo "SYSTEM_MAIL_TOKEN=$(param SYSTEM_MAIL_TOKEN 2>/dev/null || true)"
 } > /opt/vaultspec-mail/.env
 
 cd deploy
