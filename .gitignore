@@ -8,3 +8,9 @@ dist
 
 # Planning notes stay on the computer, not in the repo
 *PLAN*.md
+
+# Product and design notes stay on the computer too
+PRODUCT.md
+DESIGN.md
+.impeccable/design.json
+.impeccable/surfaces/web-app-index-html.md
