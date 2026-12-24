@@ -3,7 +3,7 @@ import { ArrowDown, ArrowRight, ArrowUp, Eye, EyeOff, Info, Menu, Pencil, Plus, 
 import { iconOf, PALETTE, ruleText, SECTION_ICONS, type Rule, type RuleKind, type Section } from '../sorter'
 import type { Action } from '../store'
 import { uid } from '../store'
-import { SECTION_ICON, SectionMark } from './bits'
+import { ink, PALETTE_NAMES, SECTION_ICON, SectionMark } from './bits'
 
 const ALWAYS_ON: [string, string][] = [
   ['Receipts from payment services, like Razorpay and Stripe', 'transactional'],
@@ -137,13 +137,13 @@ function SectionForm({ initial, onSave, onCancel, submit }: { initial: SectionLo
         <input className="input" style={{ flex: 1, minWidth: 200, height: 34 }} placeholder="What goes here (optional)" value={description} onChange={(e) => setDescription(e.target.value)} aria-label="Description" />
       </div>
       <div className="r">
-        <div className="icons" role="group" aria-label="Icon" style={{ ['--c' as string]: color }}>
+        <div className="icons" role="group" aria-label="Icon" style={{ ['--c' as string]: ink(color) }}>
           {SECTION_ICONS.map((i) => { const Icon = SECTION_ICON[i]; return <button type="button" key={i} className="icon-pick" aria-pressed={icon === i} aria-label={ICON_LABEL[i]} title={ICON_LABEL[i]} onClick={() => setIcon(i)}><Icon size={17} strokeWidth={2.1} /></button> })}
         </div>
       </div>
       <div className="r">
         <div className="swatches" role="group" aria-label="Colour">
-          {PALETTE.map((c) => <button type="button" key={c} className="swatch" style={{ ['--c' as string]: c }} aria-pressed={color === c} aria-label={`Colour ${c}`} onClick={() => setColor(c)} />)}
+          {PALETTE.map((c, i) => <button type="button" key={c} className="swatch" style={{ ['--c' as string]: ink(c) }} aria-pressed={color === c} aria-label={PALETTE_NAMES[i]} title={PALETTE_NAMES[i]} onClick={() => setColor(c)} />)}
         </div>
         <span className="grow" />
         {onCancel && <button type="button" className="btn btn-secondary btn-sm" onClick={onCancel}>Cancel</button>}
