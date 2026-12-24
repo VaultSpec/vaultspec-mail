@@ -19,6 +19,8 @@ export const testConfig = loadConfig({
   S3_ENDPOINT: 'http://127.0.0.1:8333', S3_REGION: 'us-east-1', S3_BUCKET: 'vaultspec-mail-test',
   S3_ACCESS_KEY: 'mail', S3_SECRET_KEY: 'mail-local-s3',
   CLOUD_API_URL: 'http://cloud.invalid', LOG_LEVEL: 'silent', INTERNAL_TOKEN: 'test-internal-token-123',
+  // Off, so other tests count only their own mail; welcome.test.ts turns it on
+  WELCOME_MESSAGE: 'false',
 })
 
 /** A stand-in for Cloud: tokens map to accounts. */

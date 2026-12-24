@@ -23,6 +23,8 @@ const env = z.object({
   MAX_MESSAGE_BYTES: z.coerce.number().default(25 * 1024 * 1024),
   // Where postmaster@, abuse@, dmarc@ and tls-reports@ (both domains) are delivered: a Mail address with a key.
   // Unset: they're refused like any address without a mailbox.
+  // A welcome in each account's first inbox (welcome.ts); 'false' turns it off
+  WELCOME_MESSAGE: z.enum(['true', 'false']).default('true').transform((v) => v === 'true'),
   ROLE_MAILBOX: z.preprocess((v) => (typeof v === 'string' && v.trim() === '' ? undefined : v),
     z.string().max(254).transform((s) => s.trim().toLowerCase()).pipe(z.string().regex(/^[^@\s]+@[^@\s]+$/)).optional()),
   // Drive keeps the account's one storage number (Drive and Mail together); Mail reports its part. Unset: not reported.
