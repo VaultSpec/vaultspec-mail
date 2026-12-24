@@ -271,7 +271,8 @@ select.input { appearance: none; padding-right: 30px; background: var(--bg) url(
 .line .arrow { color: var(--faint); flex: none; }
 .line.off .main { opacity: .55; }
 .src { font-size: 11.5px; font-weight: 650; padding: 2px 7px; border-radius: 4px; background: var(--raised); color: var(--body); flex: none; }
-.src.you { background: color-mix(in srgb, var(--seal) 14%, transparent); color: var(--seal); }
+.src.you { background: var(--bg); color: var(--text); box-shadow: inset 0 0 0 1px var(--strong); }
+.draft-tag { color: var(--text); font-weight: 650; }
 .swatches { display: flex; gap: 6px; flex-wrap: wrap; }
 .swatch { width: 22px; height: 22px; border-radius: 4px; background: var(--c); border: 2px solid transparent; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .12); outline: 2px solid transparent; }
 .swatch[aria-pressed="true"] { outline-color: var(--text); border-color: var(--bg); }

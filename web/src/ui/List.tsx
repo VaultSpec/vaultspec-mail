@@ -62,7 +62,7 @@ export function List({ title, description, section, messages, placements, sectio
             <button key={m.id} role="option" aria-selected={selected === m.id} className={`row${m.unread ? ' unread' : ''}`} onClick={() => open(m.id)}>
               <span style={{ display: 'block', minWidth: 0 }}>
                 <span className="top">
-                  <span className="who truncate">{m.folder === 'sent' ? `To ${person.name}` : m.folder === 'drafts' ? <><span style={{ color: 'var(--seal)' }}>Draft</span> · {person.name}</> : person.name}</span>
+                  <span className="who truncate">{m.folder === 'sent' ? `To ${person.name}` : m.folder === 'drafts' ? <><span className="draft-tag">Draft</span> · {person.name}</> : person.name}</span>
                   {m.starred && <Star size={13} fill="var(--favorite)" color="var(--favorite)" aria-label="Starred" />}
                   <span className="when">{m.unread && <span className="unread-dot" role="img" aria-label="Unread" />}{when(m.date)}</span>
                 </span>
