@@ -16,7 +16,9 @@ const FOLDERS: { id: Folder | 'starred'; name: string; icon: typeof Archive }[] 
   { id: 'trash', name: 'Trash', icon: Trash2 },
 ]
 
-export function Sidebar({ view, go, sections, unread, folderCounts, theme, setTheme, compose, signOut, storage }: {
+export function Sidebar({ view, go, sections, unread, folderCounts, theme, setTheme, compose, signOut, sample, storage }: {
+  /** The sample mailbox: made-up people, nothing sent */
+  sample?: boolean
   /** Shared with Drive; only for a real mailbox */
   storage?: Storage | null
   view: View
@@ -70,7 +72,7 @@ export function Sidebar({ view, go, sections, unread, folderCounts, theme, setTh
             ))}
           </div>
         </div>
-        <p className="proto">{signOut ? 'Encrypted for your keys when it arrives. Opened only on this device.' : 'Sample mail. Nothing is sent.'}</p>
+        <p className="proto">{sample ? 'Sample mail with made-up people. Nothing is sent.' : 'Encrypted for your keys when it arrives. Opened only on this device.'}</p>
       </div>
     </nav>
   )

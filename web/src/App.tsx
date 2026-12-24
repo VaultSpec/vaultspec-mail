@@ -96,6 +96,13 @@ export default function App({ live, onSignOut }: { live?: Live; onSignOut?: () =
   const go = (v: View) => { setView(v); setSelected(undefined); setFilter('all'); setQuery(''); setDrawer(false); setPane('list') }
   const { openBody } = sync
   const open = useCallback((id: string) => { setSelected(id); setPane('reader'); dispatch({ type: 'open', id }); openBody(id) }, [dispatch, openBody])
+  // The sample mailbox opens with its first message read, so the envelope header shows from the start on wide screens
+  const sampleOpened = useRef(false)
+  useEffect(() => {
+    if (live || sampleOpened.current || !visible.length || !matchMedia('(min-width: 881px)').matches) return
+    sampleOpened.current = true
+    open(visible[0].id)
+  }, [live, visible, open])
   const neighbour = (id: string) => { const i = visible.findIndex((m) => m.id === id); return visible[i + 1]?.id || visible[i - 1]?.id }
   const leave = (id: string) => { const next = neighbour(id); if (next) open(next); else { setSelected(undefined); setPane('list') } }
 
@@ -207,7 +214,7 @@ export default function App({ live, onSignOut }: { live?: Live; onSignOut?: () =
   return (
     <div className={`shell${view.kind === 'sorting' ? ' wide' : ''}${drawer ? ' drawer' : ''}`} data-pane={pane}>
       <Sidebar view={view} go={go} sections={state.sections} unread={unread} folderCounts={folderCounts} theme={state.theme}
-        setTheme={(theme) => dispatch({ type: 'theme', theme })} signOut={onSignOut} storage={storage} compose={() => { setDraft({ to: [], subject: '', body: '' }); setDrawer(false) }} />
+        setTheme={(theme) => dispatch({ type: 'theme', theme })} signOut={onSignOut} sample={!live} storage={storage} compose={() => { setDraft({ to: [], subject: '', body: '' }); setDrawer(false) }} />
       {drawer && <div className="scrim" onClick={() => setDrawer(false)} />}
 
       {view.kind === 'sorting' ? (
@@ -215,6 +222,7 @@ export default function App({ live, onSignOut }: { live?: Live; onSignOut?: () =
       ) : (
         <>
           <List
+            sample={!live} compose={() => setDraft({ to: [], subject: '', body: '' })}
             title={section?.name || copy?.title || ''}
             description={section ? `${section.description || 'A section you made.'} Sorted on this device.` : copy?.description || ''}
             section={section} messages={visible} placements={placements} sectionsById={sectionsById}
