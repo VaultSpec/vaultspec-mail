@@ -19,6 +19,10 @@ const env = z.object({
   DKIM_PRIVATE_KEY: z.string().optional(),
   SENDS_PER_DAY: z.coerce.number().int().default(500),
   MAX_MESSAGE_BYTES: z.coerce.number().default(25 * 1024 * 1024),
+  // Where postmaster@, abuse@, dmarc@ and tls-reports@ (both domains) are delivered: a Mail address with a key.
+  // Unset: they're refused like any address without a mailbox.
+  ROLE_MAILBOX: z.preprocess((v) => (typeof v === 'string' && v.trim() === '' ? undefined : v),
+    z.string().max(254).transform((s) => s.trim().toLowerCase()).pipe(z.string().regex(/^[^@\s]+@[^@\s]+$/)).optional()),
   // Drive keeps the account's one storage number (Drive and Mail together); Mail reports its part. Unset: not reported.
   DRIVE_API_URL: z.string().optional(),
   DRIVE_INTERNAL_TOKEN: z.string().min(16).optional(),

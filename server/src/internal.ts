@@ -4,6 +4,7 @@ import type { Deps } from './app.ts'
 import { internal } from './auth.ts'
 import { deliver } from './deliver.ts'
 import { HttpError } from './errors.ts'
+import { mailboxFor } from './roles.ts'
 
 export function internalRoutes(app: FastifyInstance, deps: Deps) {
   const only = internal(deps.config.INTERNAL_TOKEN)
@@ -12,7 +13,7 @@ export function internalRoutes(app: FastifyInstance, deps: Deps) {
   // past the grace period, so new mail is bounced until there's space. If Drive can't be reached, mail is taken.
   app.get('/internal/recipient', { preHandler: only }, async (request, reply) => {
     const { address } = z.object({ address: z.string().max(254) }).parse(request.query)
-    const { rows } = await deps.db.query('SELECT user_id FROM address_keys WHERE address = $1 AND active', [address.trim().toLowerCase()])
+    const { rows } = await deps.db.query('SELECT user_id FROM address_keys WHERE address = $1 AND active', [mailboxFor(address, deps.config)])
     if (!rows[0]) return reply.code(404).send({ ok: false })
     const standing = await deps.usage?.standing(rows[0].user_id)
     if (standing && standing.mailAccepts === false) return reply.code(507).send({ ok: false, full: true })
