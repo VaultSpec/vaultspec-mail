@@ -5,6 +5,7 @@ import { signedIn } from './auth.ts'
 import { addressKeyMessage } from './crypto/vsm.ts'
 import { fingerprint, unb64, verify } from './crypto/vsp.ts'
 import { HttpError } from './errors.ts'
+import { welcomeOnce } from './welcome.ts'
 
 const b64url = z.string().regex(/^[A-Za-z0-9_-]+$/).max(8192)
 const publicKeysField = z.object({ v: z.literal(1), xwing: b64url, ed25519: b64url, mldsa65: b64url }).strict()
@@ -42,6 +43,8 @@ export function keyRoutes(app: FastifyInstance, deps: Deps) {
         [account.id, address, body.publicKeys, fingerprint(pub), body.signature, body.privateKeys],
       )
       await client.query('COMMIT')
+      // A first inbox gets its welcome (only once per account)
+      await welcomeOnce(deps, account, address, request.log)
       return { id: rows[0].id as string, address, fingerprint: fingerprint(pub) }
     } catch (err) {
       await client.query('ROLLBACK')
