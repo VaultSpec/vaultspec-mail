@@ -175,14 +175,6 @@ select.input { appearance: none; padding-right: 30px; background: var(--bg) url(
 
 /* Reader: the open envelope */
 .reader { overflow-y: auto; min-width: 0; background: var(--bg); }
-.env { position: relative; display: flex; align-items: flex-end; gap: 10px; min-height: 86px; padding: 14px 40px 13px; border-bottom: 1px solid var(--outline); font-size: 13px; font-weight: 500; color: var(--muted); }
-.env::before { content: ""; position: absolute; inset: 0; background-image: var(--tint-pattern); opacity: .7; pointer-events: none; animation: settle .6s var(--ease) both; }
-.env > * { position: relative; }
-.env b { color: var(--text); font-weight: 650; }
-.env .seal-mark { width: 20px; height: 20px; flex: none; border-radius: 50%; background: var(--seal); display: grid; place-items: center; color: var(--bg); box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--bg) 22%, transparent); }
-.env.arrival .seal-mark { background: var(--muted); }
-/* The tint lifted off the row settles into the header from the top edge, like an envelope flap closing */
-@keyframes settle { from { opacity: 0; clip-path: inset(0 0 100% 0); } to { opacity: .7; clip-path: inset(0 0 0 0); } }
 .reader-in { max-width: 760px; padding: 0 40px 64px; }
 .actions { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 6px; padding: 12px 0 12px; margin-bottom: 4px; background: var(--bg); border-bottom: 1px solid transparent; }
 .actions .back { display: none; }
@@ -305,7 +297,7 @@ button.line:hover { background: var(--surface); }
 .proto { font-size: 11.5px; color: var(--muted); padding: 6px 8px 0; }
 
 /* Narrower screens */
-@media (max-width: 1180px) { .shell { grid-template-columns: 212px 360px minmax(0, 1fr); } .shell.wide { grid-template-columns: 212px minmax(0, 1fr); } .reader-in { padding: 0 28px 56px; } .env { padding: 12px 28px; } }
+@media (max-width: 1180px) { .shell { grid-template-columns: 212px 360px minmax(0, 1fr); } .shell.wide { grid-template-columns: 212px minmax(0, 1fr); } .reader-in { padding: 0 28px 56px; } }
 @media (max-width: 880px) {
   .shell, .shell.wide { grid-template-columns: minmax(0, 1fr); }
   .side { position: fixed; inset: 0 auto 0 0; width: 280px; z-index: 45; transform: translateX(-100%); visibility: hidden; transition: transform .25s var(--ease), visibility 0s .25s; }
@@ -320,7 +312,6 @@ button.line:hover { background: var(--surface); }
   .reader-in { padding: 0 16px 56px; }
   .page-in { padding: 16px 16px 56px; }
   .tabs { gap: 16px; margin: 16px -16px 14px; padding: 0 16px; }
-  .env { padding: 10px 16px; min-height: 60px; font-size: 12.5px; }
   .compose { right: 0; width: 100vw; height: 100dvh; border-radius: 0; }
   .actions .pill span.lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .actions { gap: 4px; }
@@ -335,7 +326,7 @@ button.line:hover { background: var(--surface); }
   *, *::before, *::after { animation-duration: .01ms !important; scroll-behavior: auto !important; }
   .row::before { transition-duration: .2s; }
   .side, .shell.drawer .side { transition: visibility 0s; }
-  .menu, .toast, .compose, .env::before { animation: fade .15s both !important; }
+  .menu, .toast, .compose { animation: fade .15s both !important; }
   @keyframes fade { from { opacity: 0; } }
 }
 .appearance { display: flex; align-items: center; justify-content: space-between; padding: 2px 8px 4px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); font-weight: 650; }

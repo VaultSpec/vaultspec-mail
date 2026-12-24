@@ -99,7 +99,7 @@ export default function App({ live, onSignOut }: { live?: Live; onSignOut?: () =
   const go = (v: View) => { setView(v); setSelected(undefined); setFilter('all'); setQuery(''); setDrawer(false); setPane('list') }
   const { openBody } = sync
   const open = useCallback((id: string) => { setSelected(id); setPane('reader'); dispatch({ type: 'open', id }); openBody(id) }, [dispatch, openBody])
-  // The sample mailbox opens with its first message read, so the envelope header shows from the start on wide screens
+  // The sample mailbox opens with its first message read, so wide screens show a message from the start
   const sampleOpened = useRef(false)
   useEffect(() => {
     if (live || sampleOpened.current || !visible.length || !matchMedia('(min-width: 881px)').matches) return
@@ -126,10 +126,8 @@ export default function App({ live, onSignOut }: { live?: Live; onSignOut?: () =
       before: () => { setPane('list'); setDrawer(narrow()) }, target: () => [...document.querySelectorAll('[data-tour="section"]')] },
     { id: 'sealed', title: 'Unopened mail stays sealed', text: 'Mail you haven\'t opened keeps a band of tint, like the inside of a security envelope. It lifts once you open it.',
       before: () => { setDrawer(false); setPane('list') }, target: () => one('.rows .row.unread') },
-    { id: 'envelope', title: 'Who it was sealed for', text: 'Every message says which of your addresses it was sealed for, how, and that it was opened only on this device.',
-      before: () => { const m = firstMail(); if (m && current?.id !== m.id) open(m.id); else setPane('reader') }, target: () => one('.reader .env') },
     { id: 'why', title: 'It always says why', text: 'This line explains why a message is in its section. Not right? Move it once and tick “Always”, and mail from that sender follows.',
-      before: () => setPane('reader'), target: () => one('.reader .why') },
+      before: () => { const m = firstMail(); if (m && current?.id !== m.id) open(m.id); else setPane('reader') }, target: () => one('.reader .why') },
     { id: 'compose', title: 'Write a message', text: 'Mail to other VaultSpec addresses is encrypted end to end. Press C from anywhere to start one.',
       before: () => { if (narrow()) { setPane('list'); setDrawer(false) } }, target: () => (narrow() ? one('.compose-btn') : one('[data-tour="compose"]')) },
     { id: 'settings', title: 'Make it yours', text: 'Your addresses, password, recovery and theme live in Settings. You can replay this tour from there.',
