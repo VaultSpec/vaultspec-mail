@@ -4,46 +4,46 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="color-scheme" content="light" />
-  <meta name="theme-color" content="#0e1a2b" />
+  <meta name="theme-color" content="#fbfbf8" />
   <title>VaultSpec Mail: email only you can read</title>
   <meta name="description" content="Encrypted email with post-quantum keys that only your devices hold, and an inbox that sorts itself on your device. Get name@vaultspecmail.com and name@vaultspec.me." />
   <meta property="og:title" content="VaultSpec Mail" />
   <meta property="og:description" content="Email only you can read, sorted on your device." />
-  <meta property="og:image" content="https://mail.vaultspec.me/landing/screenshots/mail-inbox-light.webp" />
+  <meta property="og:image" content="https://mail.vaultspec.me/landing/screenshots/app-inbox.webp" />
   <link rel="icon" href="/landing/mail.svg" type="image/svg+xml" />
   <link rel="canonical" href="https://mail.vaultspec.me/" />
-  <link rel="preload" as="image" href="/landing/screenshots/mail-inbox-light.webp" fetchpriority="high" />
-  <link rel="preload" as="font" type="font/woff2" href="/landing/fonts/schibsted-grotesk-latin.woff2" crossorigin />
-  <!-- The stylesheet, fonts, menu script and guilloche art are copies of vaultspec.me's (pass-FE web/public/landing). Copy them again when they change there. -->
-  <link rel="stylesheet" href="/landing/landing.css" />
+  <link rel="preload" as="image" href="/landing/screenshots/app-inbox.webp" fetchpriority="high" />
+  <link rel="preload" as="font" type="font/woff2" href="/landing/fonts/source-serif-4-latin-wght-normal.woff2" crossorigin />
+  <link rel="preload" as="font" type="font/woff2" href="/landing/fonts/public-sans-latin-wght-normal.woff2" crossorigin />
+  <!-- The look of the Mail app itself (web/src/styles.css); fonts: Public Sans and Source Serif 4, OFL, in landing/fonts -->
+  <link rel="stylesheet" href="/landing/mail.css" />
   <script src="/landing/menu.js" defer></script>
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
       <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
-      <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></symbol>
-      <symbol id="i-laptop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2 19h20"/></symbol>
-      <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+      <symbol id="i-clip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551"/></symbol>
     </defs>
   </svg>
 
   <a class="skip" href="#top">Skip to content</a>
   <header class="site-header">
     <div class="wrap">
-      <a class="brand" href="https://vaultspec.me/" aria-label="VaultSpec home"><img src="/logo.svg" alt="" width="30" height="30" />VaultSpec</a>
+      <a class="brand" href="https://vaultspec.me/" aria-label="VaultSpec home"><img src="/logo.svg" alt="" width="28" height="28" />VaultSpec</a>
       <nav class="nav-main" aria-label="Site">
         <details class="drop">
           <summary>Products</summary>
-          <div class="drop-panel products">
-            <a class="drop-item" href="/"><img src="/landing/mail.svg" alt="" width="40" height="40" /><b>VaultSpec Mail</b><span>Encrypted email, sorted on your device</span></a>
-            <a class="drop-item" href="https://vaultspec.me/pass/"><img src="/logo.svg" alt="" width="40" height="40" /><b>VaultSpec Pass</b><span>Passwords, passkeys, codes and SSH keys</span></a>
-            <a class="drop-item" href="https://vaultspec.me/authenticator/"><img src="/landing/authenticator.svg" alt="" width="40" height="40" /><b>VaultSpec Authenticator</b><span>Two-factor codes, offline, no account needed</span></a>
-            <a class="drop-item" href="https://vaultspec.me/#business"><img src="/landing/art/seal-business.svg" alt="" width="40" height="40" /><b>VaultSpec for Business</b><span>Pass for your whole team, with an admin panel</span></a>
+          <div class="drop-panel">
+            <a class="drop-item" href="/"><img src="/landing/mail.svg" alt="" width="36" height="36" /><b>VaultSpec Mail</b><span>Encrypted email, sorted on your device</span></a>
+            <a class="drop-item" href="https://vaultspec.me/pass/"><img src="/logo.svg" alt="" width="36" height="36" /><b>VaultSpec Pass</b><span>Passwords, passkeys, codes and SSH keys</span></a>
+            <a class="drop-item" href="https://vaultspec.me/authenticator/"><img src="/landing/authenticator.svg" alt="" width="36" height="36" /><b>VaultSpec Authenticator</b><span>Two-factor codes, offline, no account needed</span></a>
+            <a class="drop-item" href="https://vaultspec.me/#business"><img src="/landing/art/seal-business.svg" alt="" width="36" height="36" /><b>VaultSpec for Business</b><span>Pass for your whole team, with an admin panel</span></a>
           </div>
         </details>
-        <a href="#security">Security</a>
         <a href="#sorting">Sorting</a>
+        <a href="#security">Security</a>
+        <a href="#addresses">Addresses</a>
         <a href="#faq">Questions</a>
       </nav>
       <div class="nav-cta">
@@ -55,6 +55,7 @@
             <p>VaultSpec Mail</p>
             <a href="#sorting">Sorting</a>
             <a href="#security">Security</a>
+            <a href="#addresses">Addresses</a>
             <a href="#faq">Questions</a>
             <a href="/app/">Sign in to Mail</a>
             <p>More from VaultSpec</p>
@@ -69,31 +70,32 @@
   </header>
 
   <main id="top">
-    <section class="cover navy cover-product" aria-labelledby="cover-title">
-      <div class="cover-art" aria-hidden="true"><img src="/landing/art/rosette.svg" alt="" width="920" height="920" /></div>
+    <section class="cover" aria-labelledby="cover-title">
       <div class="wrap">
-        <div class="product-name product-name-cover"><img src="/landing/mail.svg" alt="" width="52" height="52" /><span>VaultSpec Mail</span></div>
-        <h1 id="cover-title">Your inbox. <span class="iris">Sealed for you alone.</span></h1>
-        <p class="lede">Email encrypted with post-quantum keys that only your devices hold, in an inbox that sorts itself on your device, the way you want it.</p>
-        <div class="actions">
-          <a class="btn btn-primary" href="/app/#signup">Create your address</a>
-          <a class="btn btn-ghost" href="/app/">Sign in</a>
+        <div class="cover-text">
+          <div class="product"><img src="/landing/mail.svg" alt="" width="40" height="40" />VaultSpec Mail</div>
+          <h1 id="cover-title">Your inbox.<br /><span class="quiet">Sealed for you alone.</span></h1>
+          <p class="lede">Email encrypted with post-quantum keys that only your devices hold, in an inbox that sorts itself on your device, the way you want it.</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="/app/#signup">Create your address</a>
+            <a class="btn btn-secondary" href="/app/#sample">Look around with sample mail</a>
+          </div>
+          <p class="early"><span class="seal" aria-hidden="true"></span>Early access: claim your name at vaultspecmail.com and vaultspec.me.</p>
         </div>
-        <a class="release-note" href="/app/#signup">
-          <b style="white-space:nowrap">Early access</b>
-          <span>Claim your name at vaultspecmail.com and vaultspec.me</span>
-        </a>
-      </div>
-      <div class="wrap cover-doc">
-        <figure class="doc">
-          <div class="doc-bar" aria-hidden="true"><i></i><i></i><i></i><span>mail.vaultspec.me</span></div>
-          <picture><source media="(max-width: 760px)" srcset="/landing/screenshots/mail-mobile-list-light.webp" width="780" height="1688" /><img src="/landing/screenshots/mail-inbox-light.webp" width="2880" height="1800" fetchpriority="high" alt="VaultSpec Mail: sections like Primary, Work and Transactional on the left, the Primary inbox in the middle, and a message about a flat lease renewal open on the right, encrypted on arrival." /></picture>
-          <div class="mrz" aria-hidden="true"><span class="d">P&lt;VSM&lt;MAIL&lt;&lt;SEALED&lt;ON&lt;ARRIVAL&lt;&lt;SORTED&lt;ON&lt;YOUR&lt;DEVICE&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</span><span class="d">XWING&lt;MLKEM768&lt;AES256GCM&lt;ED25519&lt;MLDSA65&lt;DKIM&lt;SPF&lt;DMARC&lt;&lt;&lt;&lt;</span><span class="m">P&lt;VSM&lt;MAIL&lt;&lt;SEALED&lt;ON&lt;&lt;&lt;</span><span class="m">ARRIVAL&lt;&lt;XWING&lt;MLKEM768&lt;&lt;</span><span class="m">AES256GCM&lt;ED25519&lt;DKIM&lt;&lt;</span></div>
+        <figure>
+          <div class="envelope">
+            <picture>
+              <source media="(max-width: 680px)" srcset="/landing/screenshots/app-list-mobile.webp" width="780" height="1688" />
+              <img src="/landing/screenshots/app-inbox.webp" width="2880" height="1800" fetchpriority="high" alt="VaultSpec Mail: sections like Primary, Work and Transactional on the left, the Primary inbox in the middle, and a message from Ananya Rao open on the right under a header that says it was sealed for asha@vaultspecmail.com with end-to-end, post-quantum keys." />
+            </picture>
+            <div class="flap" aria-hidden="true"><span><i></i>Sealed for you</span></div>
+          </div>
+          <figcaption class="caption">Sample mail. Every person and message shown is made up.</figcaption>
         </figure>
       </div>
     </section>
 
-    <section class="section features" id="sorting" aria-labelledby="sorting-title">
+    <section class="section" id="sorting" aria-labelledby="sorting-title">
       <div class="wrap">
         <div class="section-head">
           <h2 id="sorting-title">An inbox that sorts itself, privately.</h2>
@@ -105,7 +107,7 @@
             <h3>Put it right once</h3>
             <p>Something landed in the wrong place? Move it to another section and tick “Always do this for future mail”. Everything from that sender goes there from now on.</p>
           </div>
-          <figure><img class="shot" src="/landing/screenshots/mail-move-light.webp" width="1490" height="905" loading="lazy" alt="A message open with the Move to section menu showing Primary, Work, Transactional, Updates, Newsletters, Social, New section, and a checkbox: Always do this for future mail." /></figure>
+          <figure><img class="shot" src="/landing/screenshots/app-move.webp" width="1520" height="1120" loading="lazy" alt="A message open with the Move to section menu: Primary, Work, Transactional, Updates, Newsletters, Social, New section, and a checkbox: Always do this for future mail." /></figure>
         </article>
 
         <article class="spread flip">
@@ -113,7 +115,7 @@
             <h3>Rules you can read, sections you name</h3>
             <p>Add your own sections and rules like “mail from anyone at acme.in goes to Work”. They're encrypted and synced to your other devices, so they follow you without us seeing them.</p>
           </div>
-          <figure><img class="shot" src="/landing/screenshots/mail-rules-light.webp" width="1680" height="1480" loading="lazy" alt="The Sorting page: your own rules first, then starter rules that send mail from linear.app, figma.com and acme.in to Work and from github.com to Updates, each with a switch to turn it off." /></figure>
+          <figure><img class="shot" src="/landing/screenshots/app-rules.webp" width="1712" height="1500" loading="lazy" alt="The Sorting page: a form to add a rule, then starter rules that send mail from linear.app, figma.com and acme.in to Work and from github.com to Updates, each with a switch to turn it off." /></figure>
         </article>
 
         <article class="spread">
@@ -121,48 +123,49 @@
             <h3>Always says why</h3>
             <p>Every message tells you which section it's in and why, with a “Not right?” to fix it. Mail that pretends to come from a VaultSpec address without proof is flagged and kept out of your inbox.</p>
           </div>
-          <figure><img class="seal-bg" src="/landing/art/seal-mail.svg" alt="" width="240" height="240" loading="lazy" /><img class="phone" src="/landing/screenshots/mail-mobile-read-light.webp" width="780" height="1688" loading="lazy" alt="A message on a phone, encrypted on arrival with a post-quantum key, with a note: in Primary because the sender is in your contacts. Not right?" /></figure>
+          <figure class="phone-fig"><img class="phone" src="/landing/screenshots/app-reader-mobile.webp" width="780" height="1688" loading="lazy" alt="A message on a phone, sealed for asha@vaultspecmail.com with end-to-end, post-quantum keys, with a note: in Primary because the sender is in your contacts. Not right?" /></figure>
         </article>
 
-        <p class="callout-line">One account for everything VaultSpec. <span>The same username signs you in to Mail, Pass and Authenticator.</span></p>
+        <p class="one-account">One account for everything VaultSpec. <span>The same username signs you in to Mail, Pass and Authenticator.</span></p>
       </div>
     </section>
 
-    <section class="section navy" id="security" aria-labelledby="security-title">
+    <section class="section" id="security" aria-labelledby="security-title">
       <div class="wrap">
         <div class="section-head">
           <h2 id="security-title">Encrypted the moment it arrives.</h2>
           <p>Mail between VaultSpec addresses is encrypted on the sender's device and opened only on yours. Mail from anywhere else is sealed with your key as soon as our server receives it, and the readable copy is discarded.</p>
         </div>
 
-        <div class="sealed" role="img" aria-label="A message as it looks on your device, readable, next to the same message as it's stored on our servers, an unreadable string.">
-          <div class="sealed-side">
-            <h3>On your device <span>You can read it</span></h3>
-<pre aria-hidden="true">{
-  <span class="k">"from"</span>: <span class="s">"Karthik Menon"</span>,
-  <span class="k">"subject"</span>: <span class="s">"Flat lease renewal"</span>,
-  <span class="k">"section"</span>: <span class="s">"Primary"</span>,
-  <span class="k">"attachment"</span>: <span class="s">"lease-2027.pdf"</span>
-}</pre>
+        <div class="letters">
+          <div class="letter">
+            <div class="letter-h"><b>On your device</b><span>You can read it</span></div>
+            <div class="letter-b">
+              <p class="subj">Flat lease renewal</p>
+              <p class="from"><b>Karthik Menon</b> · to you · in Primary</p>
+              <p class="text">The owner sent the new agreement. I've signed my part; can you look over clause 4 before Friday?</p>
+              <span class="file"><svg width="14" height="14" aria-hidden="true"><use href="#i-clip" /></svg>lease-2027.pdf</span>
+            </div>
           </div>
-          <div class="sealed-seam" aria-hidden="true"></div>
-          <div class="sealed-side">
-            <h3>On our servers <span>Nobody can read it</span></h3>
-<pre class="noise" aria-hidden="true">Qm7vR2xK9pLtA0nW4hYc8sE1fJ6uB3dZqT5gN0oV7iM2kX9rP4wC1yH8eS6aL3jF0bU5tD7nG2mQ9vR4zK1xW8pE6hY3cJ0sA5fN7uB2dT9gL4o</pre>
+          <div class="letter sealed">
+            <div class="letter-h"><b>On our servers</b><span>Nobody can read it</span></div>
+            <div class="letter-b" aria-label="An unreadable string of characters">
+              <p class="noise" aria-hidden="true">Qm7vR2xK9pLtA0nW4hYc8sE1fJ6uB3dZqT5gN0oV7iM2kX9rP4wC1yH8eS6aL3jF0bU5tD7nG2mQ9vR4zK1xW8pE6hY3cJ0sA5fN7uB2dT9gL4oZ8yQ1vM6kR3xE0wP5nH2cA7jU9tF4bS6gD1iL8mV3qY0zK5rN2eX7hW9pC4aT6uJ1sB8fG3dO5lI0vQ7yM2kE9xR4nZ6wHs4Wq9Lm2Zx7Rv1Nc8Pk3Ty6Jb0Fd5Gaw6Zn4Rx9Ek2My7Qv0Il5Od3Gf8Bs1Ju6Ta4Cp9Wh7Xe2Nr5Kz0Yq3Vm8Li1Dg6Sb4Ft9Uj7Ac2Hn5Pw0Ex3Rk6Mv1Qy8Zo4Lg9Td2Bu7Nf5As0Jc3Yh6Ep8Wx1Kz4Rv9Qm2Gn7Dt5Ub0Fj3La6Se8Hy1Cw4Pr9Xk2Mi7Vo0Ng5TqZd3Bu6Jf1Es8cYh4Wn0AtLp9Kx2Rv7mQ</p>
+            </div>
           </div>
-          <p class="sealed-note">The example message is made up. Without your keys, what we store is just noise.</p>
         </div>
+        <p class="note">The example message is made up. Without your keys, what we store is just noise.</p>
 
         <div class="ruled">
-          <div class="ruled-row">
+          <div>
             <h3>Between VaultSpec addresses</h3>
             <p>Encrypted end to end. The sender's device seals each message to your address key, which is signed so it can't be swapped for someone else's.</p>
           </div>
-          <div class="ruled-row">
+          <div>
             <h3>From Gmail, Outlook and the rest</h3>
             <p>Sealed on arrival with your post-quantum key. Before that, ordinary email travels like a postcard; that's how email works, for every provider.</p>
           </div>
-          <div class="ruled-row">
+          <div>
             <h3>Your sorting stays yours</h3>
             <p>Sections, rules, read and starred marks are encrypted on your device too. We store them, but we can't read them.</p>
           </div>
@@ -182,20 +185,20 @@
           <h2 id="limits-title">What we can and can't see.</h2>
           <p>Email has to be delivered, so some of it is visible on the way. Here it is, plainly.</p>
         </div>
-        <div class="ruled">
-          <div class="ruled-row">
+        <div class="ruled two">
+          <div>
             <h3>We can't read</h3>
             <p>Your messages, subjects, attachments, contacts, sections or rules, once stored. They're sealed with keys only your devices hold.</p>
           </div>
-          <div class="ruled-row">
+          <div>
             <h3>We do see</h3>
             <p>The addresses a message goes to and from while we deliver it, its size and time, and a spam score worked out as it arrives.</p>
           </div>
-          <div class="ruled-row">
+          <div>
             <h3>Mail you send outside</h3>
             <p>Leaves as ordinary email, so the other provider can read it. It's signed with DKIM so they know it really came from you.</p>
           </div>
-          <div class="ruled-row">
+          <div>
             <h3>Ready for quantum computers</h3>
             <p>Every message key is protected with X-Wing: ML-KEM-768, the post-quantum standard, together with X25519. Someone would have to break both. The code is <a href="https://github.com/VaultSpec/vaultspec-mail">open source</a>.</p>
           </div>
@@ -203,36 +206,39 @@
       </div>
     </section>
 
-    <section class="section" id="get" aria-labelledby="get-title" style="padding-top:0">
+    <section class="section" id="addresses" aria-labelledby="addresses-title">
       <div class="wrap">
-        <div class="section-head">
-          <h2 id="get-title">Two addresses, one username.</h2>
-          <p>Pick a username and both name@vaultspecmail.com and name@vaultspec.me are yours. Start in your browser today; the apps follow.</p>
+        <div class="addresses">
+          <div class="copy">
+            <h2 id="addresses-title">Two addresses, one username.</h2>
+            <p>Pick a username and both are yours. Choose which one is your main address; you can change it later in Settings.</p>
+            <p class="window" aria-label="name@vaultspecmail.com and name@vaultspec.me"><span><em>name</em>@vaultspecmail.com</span><span><em>name</em>@vaultspec.me</span></p>
+            <p>Each address gets its own post-quantum keys, made on your device the moment it's added.</p>
+          </div>
+          <figure><img class="shot" src="/landing/screenshots/app-addresses.webp" width="1712" height="1000" loading="lazy" alt="Settings, Addresses: asha@vaultspecmail.com as the main address, asha@vaultspec.me with Make main and Turn off, and a button to add an alias." /></figure>
         </div>
-        <div class="downloads">
-          <div class="dl">
-            <svg aria-hidden="true"><use href="#i-globe" /></svg>
+
+        <div class="platforms" aria-label="Where you can use it">
+          <div class="platform">
             <h3>Web</h3>
             <p>Your whole mailbox in any modern browser, on your computer or your phone. Nothing to install.</p>
-            <div class="dl-action"><a class="btn btn-ghost" href="/app/#signup">Create your address</a></div>
+            <a class="btn btn-secondary btn-small" href="/app/#signup">Create your address</a>
           </div>
-          <div class="dl">
-            <svg aria-hidden="true"><use href="#i-phone" /></svg>
+          <div class="platform">
             <h3>iPhone and Android</h3>
             <p>Native apps with notifications, sorting and search on the device.</p>
-            <div class="dl-action"><span class="status">Coming later</span></div>
+            <span class="status">Coming later</span>
           </div>
-          <div class="dl">
-            <svg aria-hidden="true"><use href="#i-laptop" /></svg>
+          <div class="platform">
             <h3>Mac, Windows and Linux</h3>
             <p>Desktop apps with the same encryption and sorting.</p>
-            <div class="dl-action"><span class="status">Coming later</span></div>
+            <span class="status">Coming later</span>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="section" id="faq" aria-labelledby="faq-title" style="padding-top:0">
+    <section class="section" id="faq" aria-labelledby="faq-title">
       <div class="wrap">
         <div class="section-head"><h2 id="faq-title">Questions, answered.</h2></div>
         <div class="faq">
@@ -247,25 +253,23 @@
       </div>
     </section>
 
-    <section class="closing navy" aria-labelledby="closing-title">
-      <img class="closing-art" src="/landing/art/rosette.svg" alt="" width="920" height="920" loading="lazy" aria-hidden="true" />
+    <section class="closing" aria-labelledby="closing-title">
       <div class="wrap">
         <h2 id="closing-title">Claim your name before someone else does.</h2>
         <p>Pick a username, set a password, and your encrypted mailbox is ready in about a minute.</p>
         <div class="actions">
           <a class="btn btn-primary" href="/app/#signup">Create your address</a>
-          <a class="btn btn-ghost" href="/app/">Sign in</a>
+          <a class="btn btn-secondary" href="/app/">Sign in</a>
         </div>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
-    <div class="band" aria-hidden="true"></div>
     <div class="wrap">
       <div class="foot-grid">
         <div>
-          <a class="brand" href="https://vaultspec.me/"><img src="/logo.svg" alt="" width="30" height="30" />VaultSpec</a>
+          <a class="brand" href="https://vaultspec.me/"><img src="/logo.svg" alt="" width="28" height="28" />VaultSpec</a>
           <p>Open-source security apps. Encrypted on your device, with no ads and no tracking.</p>
         </div>
         <nav aria-label="Products">
@@ -279,6 +283,7 @@
           <b>Mail</b>
           <a href="/app/#signup">Create your address</a>
           <a href="/app/">Sign in</a>
+          <a href="/app/#sample">Sample mail</a>
           <a href="https://github.com/VaultSpec/vaultspec-mail">Source code</a>
         </nav>
         <nav aria-label="Company">
@@ -287,10 +292,9 @@
           <a href="https://vaultspec.me/privacy/">Privacy policy</a>
           <a href="https://vaultspec.me/terms/">Terms of service</a>
           <a href="https://vaultspec.me/contact/">Contact</a>
-          <a href="https://github.com/VaultSpec">GitHub</a>
+          <a href="https://status.vaultspec.me/">Status</a>
         </nav>
       </div>
-      <div class="micro on-navy" aria-hidden="true"></div>
       <div class="foot-base"><span>© 2026 VaultSpec</span><span>Apps licensed under GPL-3.0</span></div>
     </div>
   </footer>

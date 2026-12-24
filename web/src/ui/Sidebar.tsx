@@ -34,11 +34,11 @@ export function Sidebar({ view, go, sections, unread, folderCounts, compose, sig
   return (
     <nav className="side" aria-label="Mailboxes">
       <div className="brand"><Logo />VaultSpec Mail</div>
-      <button className="btn btn-primary" onClick={compose}><PenLine size={16} />New message</button>
+      <button className="btn btn-primary" data-tour="compose" onClick={compose}><PenLine size={16} />New message</button>
 
       <div className="side-h"><span>Sections</span><button onClick={() => go({ kind: 'sorting', tab: 'sections' })}>Edit</button></div>
       {sections.filter((s) => !s.hidden).map((s) => (
-        <button key={s.id} className="nav" aria-current={here({ kind: 'section', id: s.id })} onClick={() => go({ kind: 'section', id: s.id })}>
+        <button key={s.id} className="nav" data-tour="section" aria-current={here({ kind: 'section', id: s.id })} onClick={() => go({ kind: 'section', id: s.id })}>
           <SectionMark section={s} />{s.name}
           {unread[s.id] ? <span className="count" aria-label={`${unread[s.id]} unread`}>{unread[s.id]}</span> : null}
         </button>
@@ -56,7 +56,7 @@ export function Sidebar({ view, go, sections, unread, folderCounts, compose, sig
         <button className="nav" aria-current={view.kind === 'sorting' ? 'page' : undefined} onClick={() => go({ kind: 'sorting', tab: 'rules' })}>
           <SlidersHorizontal size={16} strokeWidth={1.8} />Sorting rules
         </button>
-        <button className="nav" aria-current={view.kind === 'settings' ? 'page' : undefined} onClick={() => go({ kind: 'settings', tab: 'account' })}>
+        <button className="nav" data-tour="settings" aria-current={view.kind === 'settings' ? 'page' : undefined} onClick={() => go({ kind: 'settings', tab: 'account' })}>
           <Gear size={16} strokeWidth={1.8} />Settings
         </button>
         {storage && <StorageCard s={storage} />}

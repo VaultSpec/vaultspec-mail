@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { AtSign, Check, Globe, KeyRound, Menu, Monitor, Moon, Plus, ShieldCheck, Sun } from 'lucide-react'
+import { AtSign, Check, Compass, Globe, KeyRound, Menu, Monitor, Moon, Plus, ShieldCheck, Sun } from 'lucide-react'
 import { DOMAINS, type Account, type Address, type Domain, type NameStatus } from '../account'
 import type { State } from '../store'
 
@@ -22,7 +22,7 @@ const FREE_EXTRA_ALIASES = 1
 const message = (e: unknown) => (e instanceof Error ? e.message : 'Something went wrong. Try again.')
 const local = (address: string) => address.slice(0, address.lastIndexOf('@'))
 
-export function Settings({ ops, sample, tab, setTab, theme, setTheme, openDrawer, notify }: {
+export function Settings({ ops, sample, tab, setTab, theme, setTheme, openDrawer, notify, onTour }: {
   ops: AccountOps
   sample: boolean
   tab: SettingsTab
@@ -31,6 +31,8 @@ export function Settings({ ops, sample, tab, setTab, theme, setTheme, openDrawer
   setTheme: (t: State['theme']) => void
   openDrawer: () => void
   notify: (text: string) => void
+  /** Plays the guided look around the mailbox again */
+  onTour: () => void
 }) {
   const [account, setAccount] = useState<Account | null>(null)
   const [error, setError] = useState('')
@@ -50,7 +52,7 @@ export function Settings({ ops, sample, tab, setTab, theme, setTheme, openDrawer
           {TABS.map(([id, label]) => <button key={id} role="tab" className="tab" aria-selected={tab === id} onClick={() => setTab(id)}>{label}</button>)}
         </div>
         {error && <p className="alert danger" role="alert">{error}</p>}
-        {tab === 'appearance' ? <Appearance theme={theme} setTheme={setTheme} />
+        {tab === 'appearance' ? <Appearance theme={theme} setTheme={setTheme} onTour={onTour} />
           : !account ? (!error && <p className="muted">Loading your account…</p>)
             : tab === 'account' ? <AccountTab account={account} ops={ops} setAccount={setAccount} notify={notify} />
               : tab === 'addresses' ? <Addresses account={account} ops={ops} setAddresses={setAddresses} notify={notify} />
@@ -220,13 +222,14 @@ function Domains() {
   )
 }
 
-function Appearance({ theme, setTheme }: { theme: State['theme']; setTheme: (t: State['theme']) => void }) {
+function Appearance({ theme, setTheme, onTour }: { theme: State['theme']; setTheme: (t: State['theme']) => void; onTour: () => void }) {
   const options: [State['theme'], typeof Sun, string, string][] = [
     ['system', Monitor, 'Match this device', 'Light by day, dark at night, as your device is set'],
     ['light', Sun, 'Light', 'Paper and navy ink'],
     ['dark', Moon, 'Dark', 'Navy paper, for low light'],
   ]
   return (
+    <>
     <section className="group" aria-labelledby="s-theme">
       <h2 className="group-h" id="s-theme">Theme</h2>
       <div role="radiogroup" aria-labelledby="s-theme">
@@ -239,6 +242,14 @@ function Appearance({ theme, setTheme }: { theme: State['theme']; setTheme: (t: 
         ))}
       </div>
     </section>
+    <section className="group" aria-labelledby="s-tour">
+      <h2 className="group-h" id="s-tour">Getting around</h2>
+      <button className="line choice" onClick={onTour}>
+        <Compass size={16} className="faint" />
+        <span className="main"><b>Show the tour again</b><small>A short look at sections, sealed mail, the envelope header and sorting</small></span>
+      </button>
+    </section>
+    </>
   )
 }
 

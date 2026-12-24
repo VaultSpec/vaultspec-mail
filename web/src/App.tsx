@@ -10,6 +10,7 @@ import { MoveMenu, type Always } from './ui/MoveMenu'
 import { Compose, type Draft } from './ui/Compose'
 import { Sorting } from './ui/Sorting'
 import { SectionMark } from './ui/bits'
+import { markTourSeen, Tour, tourSeen, type TourStep } from './ui/Tour'
 import type { Live, Storage } from './live/session'
 import { useLive } from './live/useLive'
 
@@ -105,6 +106,37 @@ export default function App({ live, onSignOut }: { live?: Live; onSignOut?: () =
     sampleOpened.current = true
     open(visible[0].id)
   }, [live, visible, open])
+  // The guided look around: once per mailbox on this device, and again from Settings
+  const who = live ? live.account.id : 'sample'
+  const [tour, setTour] = useState(false)
+  const tourChecked = useRef(false)
+  useEffect(() => {
+    if (tourChecked.current || view.kind !== 'section' || (live && !visible.length)) return
+    if (tourSeen(who)) { tourChecked.current = true; return }
+    const t = setTimeout(() => { tourChecked.current = true; setTour(true) }, 700)
+    return () => clearTimeout(t)
+  }, [who, live, view.kind, visible.length])
+  const narrow = () => matchMedia('(max-width: 880px)').matches
+  const one = (sel: string) => document.querySelector(sel)
+  const firstMail = () => visible.find((m) => m.unread) ?? visible[0]
+  const tourSteps: TourStep[] = [
+    { id: 'hello', title: 'A quick look around', text: `${live ? 'Your mailbox' : 'This sample mailbox'} sorts and opens mail on this device. Here's where things are; it takes under a minute.`,
+      before: () => { setDraft(null); setMenu(null); setDrawer(false); if (view.kind !== 'section' || view.id !== 'primary') go({ kind: 'section', id: 'primary' }) } },
+    { id: 'sections', title: 'Sections sort themselves', text: 'Primary, Work, Transactional and the rest are worked out here, after each message is decrypted. The server never learns what your mail is about.',
+      before: () => { setPane('list'); setDrawer(narrow()) }, target: () => [...document.querySelectorAll('[data-tour="section"]')] },
+    { id: 'sealed', title: 'Unopened mail stays sealed', text: 'Mail you haven\'t opened keeps a band of tint, like the inside of a security envelope. It lifts once you open it.',
+      before: () => { setDrawer(false); setPane('list') }, target: () => one('.rows .row.unread') },
+    { id: 'envelope', title: 'Who it was sealed for', text: 'Every message says which of your addresses it was sealed for, how, and that it was opened only on this device.',
+      before: () => { const m = firstMail(); if (m && current?.id !== m.id) open(m.id); else setPane('reader') }, target: () => one('.reader .env') },
+    { id: 'why', title: 'It always says why', text: 'This line explains why a message is in its section. Not right? Move it once and tick “Always”, and mail from that sender follows.',
+      before: () => setPane('reader'), target: () => one('.reader .why') },
+    { id: 'compose', title: 'Write a message', text: 'Mail to other VaultSpec addresses is encrypted end to end. Press C from anywhere to start one.',
+      before: () => { if (narrow()) { setPane('list'); setDrawer(false) } }, target: () => (narrow() ? one('.compose-btn') : one('[data-tour="compose"]')) },
+    { id: 'settings', title: 'Make it yours', text: 'Your addresses, password, recovery and theme live in Settings. You can replay this tour from there.',
+      before: () => setDrawer(narrow()), target: () => one('[data-tour="settings"]') },
+  ]
+  const endTour = useCallback(() => { setTour(false); setDrawer(false); markTourSeen(who) }, [who])
+
   const neighbour = (id: string) => { const i = visible.findIndex((m) => m.id === id); return visible[i + 1]?.id || visible[i - 1]?.id }
   const leave = (id: string) => { const next = neighbour(id); if (next) open(next); else { setSelected(undefined); setPane('list') } }
 
@@ -159,7 +191,7 @@ export default function App({ live, onSignOut }: { live?: Live; onSignOut?: () =
   // Keyboard: J/K, E, M, S, U, C, #, /, Esc
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey || typingIn(e.target) || draft || menu) return
+      if (e.metaKey || e.ctrlKey || e.altKey || typingIn(e.target) || draft || menu || tour) return
       const i = visible.findIndex((m) => m.id === selected)
       const k = e.key
       if (k === 'j' || k === 'ArrowDown') { const n = visible[Math.min(i + 1, visible.length - 1)]; if (n) { e.preventDefault(); open(n.id) } }
@@ -221,7 +253,8 @@ export default function App({ live, onSignOut }: { live?: Live; onSignOut?: () =
 
       {view.kind === 'settings' ? (
         <Settings ops={accountOps} sample={!live} tab={view.tab} setTab={(tab) => setView({ kind: 'settings', tab })}
-          theme={state.theme} setTheme={(theme) => dispatch({ type: 'theme', theme })} openDrawer={() => setDrawer(true)} notify={(text) => setToast({ text })} />
+          theme={state.theme} setTheme={(theme) => dispatch({ type: 'theme', theme })} openDrawer={() => setDrawer(true)} notify={(text) => setToast({ text })}
+          onTour={() => { go({ kind: 'section', id: 'primary' }); setTour(true) }} />
       ) : view.kind === 'sorting' ? (
         <Sorting live={!!live} tab={view.tab} setTab={(tab) => setView({ kind: 'sorting', tab })} sections={state.sections} rules={state.rules} counts={inSection} dispatch={dispatch} openDrawer={() => setDrawer(true)} />
       ) : (
@@ -264,6 +297,8 @@ export default function App({ live, onSignOut }: { live?: Live; onSignOut?: () =
           onSaveDraft={(m) => { if (live) { saveDraftLive(m); return } dispatch({ type: 'saveDraft', message: { ...m, files: undefined } }); setToast({ text: 'Draft saved, encrypted' }) }}
           onSend={(m) => { if (live) { sendLive(m); return } const before = state; dispatch({ type: 'send', message: m }); setDraft(null); setToast({ text: m.e2e ? 'Sent, end-to-end encrypted' : 'Sent', undo: before }) }} />
       )}
+
+      {tour && <Tour steps={tourSteps} onDone={endTour} />}
 
       {toast && (
         <div className="toast" role="status">
