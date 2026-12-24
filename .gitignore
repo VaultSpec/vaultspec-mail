@@ -14,3 +14,5 @@ PRODUCT.md
 DESIGN.md
 .impeccable/design.json
 .impeccable/surfaces/web-app-index-html.md
+DEPLOY-AWS.md
+.impeccable/surfaces/
