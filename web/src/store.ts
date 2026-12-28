@@ -98,7 +98,7 @@ function reduce(s: State, a: Action): State {
         const u = byId.get(m.id)
         if (!u) return m
         byId.delete(m.id)
-        return m.bodyLoaded ? { ...u, body: m.body, attachments: m.attachments, bodyLoaded: true } : u
+        return m.bodyLoaded ? { ...u, body: m.body, rich: m.rich, attachments: m.attachments, bodyLoaded: true } : u
       })
       return { ...s, messages: [...byId.values(), ...kept] }
     }

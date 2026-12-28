@@ -187,6 +187,10 @@ select.input { appearance: none; padding-right: 30px; background: var(--bg) url(
 .lockline.arrival { color: var(--muted); }
 .body { color: var(--body); font-size: 15px; line-height: 1.65; max-width: 68ch; }
 .body p + p { margin-top: 14px; }
+.body p { white-space: pre-line; overflow-wrap: anywhere; }
+.body .link { text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
+.body .link:hover { text-decoration-color: currentColor; }
+.body .pill { height: auto; min-height: 36px; padding: 6px 16px; margin: 2px 6px 2px 0; font-size: 14px; font-weight: 600; white-space: normal; vertical-align: middle; text-decoration: none; }
 .receipt { margin-top: 18px; max-width: 520px; border-top: 1px solid var(--strong); border-bottom: 1px solid var(--strong); }
 .receipt div { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--outline); font-variant-numeric: tabular-nums; }
 .receipt div:last-child { border: 0; font-weight: 700; }

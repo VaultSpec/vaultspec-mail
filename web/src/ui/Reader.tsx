@@ -1,6 +1,14 @@
 import { Archive, ArrowLeft, Download, FileText, Inbox, ShieldAlert, Undo2, MailOpen, OctagonAlert, PenLine, Reply, RotateCcw, Star, Trash2 } from './icons'
-import { type Folder, type Message, type Placement, type Section } from '../sorter'
+import { linkify } from '../live/rich'
+import { type Folder, type Message, type Placement, type Section, type Span } from '../sorter'
 import { Avatar, SectionMark, when } from './bits'
+
+/** A link opens in a new tab that can't reach back into Mail or see where it was opened from. */
+function Piece({ span: s }: { span: Span }) {
+  if (!s.href) return s.text
+  const web = !s.href.startsWith('mailto:')
+  return <a className={s.button ? 'pill primary' : 'link'} href={s.href} title={s.href} {...(web ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{s.text}</a>
+}
 
 export function Reader({ message, placement, section, onMoveMenu, onFolder, onStar, onUnread, onReply, onEditDraft, onDeleteForever, onBack }: {
   message?: Message
@@ -100,7 +108,10 @@ export function Reader({ message, placement, section, onMoveMenu, onFolder, onSt
         ) : m.auth && m.auth.spf === 'fail' && m.auth.dkim !== 'pass' ? (
           <p className="alert warn" role="note"><ShieldAlert size={15} /><span>We couldn’t confirm this came from {m.from.email.split('@')[1]}. Be careful with links and attachments.</span></p>
         ) : null}
-        <div className="body">{m.body.map((p, i) => <p key={i}>{p}</p>)}</div>
+        <div className="body">{m.auth?.spoofedVaultSpec
+          // A fake sender's links stay plain text
+          ? m.body.map((p, i) => <p key={i}>{p}</p>)
+          : (m.rich ?? m.body.map((p) => linkify(p.replace(/\n/g, ' ')))).map((p, i) => <p key={i}>{p.map((s, j) => <Piece key={j} span={s} />)}</p>)}</div>
         {m.receipt && <div className="receipt">{m.receipt.map(([k, v]) => <div key={k}><span>{k}</span><span>{v}</span></div>)}</div>}
         {m.attachments?.length ? (
           <div className="files">{m.attachments.map((a, i) => a.url ? (

@@ -28,6 +28,9 @@ export interface Rule {
 
 export interface Person { name: string; email: string }
 
+/** A piece of a paragraph: plain text, or a link (drawn as a button when the sender drew one). */
+export interface Span { text: string; href?: string; button?: boolean }
+
 export interface Message {
   id: string
   thread?: string
@@ -35,6 +38,8 @@ export interface Message {
   to: Person[]
   subject: string
   body: string[]
+  /** The body with the links of its HTML version, when it has any; for reading only. */
+  rich?: Span[][]
   receipt?: [string, string][]
   attachments?: { name: string; size: string; url?: string }[]
   date: string
